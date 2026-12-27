@@ -43,6 +43,10 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: npm run e2e
       - name: Deploy to Cloudflare Pages
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && env.CF_PAGES_PROJECT != '' }}
         uses: cloudflare/wrangler-action@v4
