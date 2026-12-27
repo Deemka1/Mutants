@@ -18,8 +18,11 @@ jobs:
           node-version: 20
       - name: Materialize initial source snapshot if present
         run: |
-          if [ -f mutants-source.tar.xz ]; then
+          if [ -f mutants-source.b64.0 ]; then
             cp .github/workflows/deploy.yml /tmp/mutants-deploy.yml
+            cat mutants-source.b64.* > /tmp/mutants-source.b64
+            base64 -d /tmp/mutants-source.b64 > mutants-source.tar.xz
+            rm mutants-source.b64.*
             tar -xJf mutants-source.tar.xz -C .
             rm mutants-source.tar.xz
             cp /tmp/mutants-deploy.yml .github/workflows/deploy.yml
