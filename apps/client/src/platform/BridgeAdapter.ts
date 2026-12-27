@@ -1,0 +1,20 @@
+import type {PlatformAdapter,PlayerInfo,CatalogItem} from './PlatformAdapter';
+import {MockAdapter} from './MockAdapter';
+declare global {interface Window {bridge?:any;}}
+/** Playgama Bridge adapter. Rewards are granted only after the SDK emits `rewarded`. */
+export class BridgeAdapter implements PlatformAdapter {
+ private get bridge(){return window.bridge;}
+ async init(){if(!this.bridge)throw new Error('Playgama Bridge script did not load');await this.bridge.initialize();}
+ getLanguage(){return String(this.bridge?.platform?.language??'en').toLowerCase().startsWith('ru')?'ru':'en';}
+ gameReady(){this.bridge?.setGameLoadingProgress?.(100);this.bridge?.platform?.sendMessage?.('game_ready');}
+ isRewardedSupported(){return Boolean(this.bridge?.advertisement?.isRewardedSupported);}
+ async getPlayer():Promise<PlayerInfo>{const p=this.bridge?.player;return {id:String(p?.id??'guest'),name:String(p?.name??'Player')};}
+ async showRewarded():Promise<boolean>{const ad=this.bridge?.advertisement;if(!ad?.isRewardedSupported)return false;return new Promise(resolve=>{let settled=false;const finish=(value:boolean)=>{if(settled)return;settled=true;ad.off?.(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);resolve(value);};const onState=(state:string)=>{if(state==='rewarded')finish(true);else if(state==='closed'||state==='failed')finish(false);};ad.on(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);try{ad.showRewarded('mutants_bonus');}catch{finish(false);}});}
+ async showInterstitial(){if(this.bridge?.advertisement?.isInterstitialSupported)await this.bridge.advertisement.showInterstitial();}
+ async saveCloud<T>(key:string,value:T){await this.bridge.storage.set([key],[JSON.stringify(value)]);}
+ async loadCloud<T>(key:string):Promise<T|null>{const values=await this.bridge.storage.get([key]);const raw=values?.[0];if(!raw)return null;try{return JSON.parse(raw) as T;}catch{return null;}}
+ async purchase(id:string){if(!this.bridge?.payments?.isSupported)return false;try{const purchase=await this.bridge.payments.purchase(id);return Boolean(purchase?.id);}catch{return false;}}
+ async getCatalog():Promise<CatalogItem[]>{if(!this.bridge?.payments?.isSupported)return [];try{return (await this.bridge.payments.getCatalog()).map((x:any)=>({id:String(x.id),price:String(x.price)}));}catch{return [];}}
+ async leaderboard(score:number){if(this.bridge?.leaderboards?.type&&this.bridge.leaderboards.type!=='not_available'){try{await this.bridge.leaderboards.setScore('mutants_wins',score);}catch{/* Leaderboard is optional on the current host. */}}}
+}
+export function createPlatformAdapter():PlatformAdapter {return import.meta.env.PROD?new BridgeAdapter():new MockAdapter();}

@@ -1,0 +1,17 @@
+[
+ {"id":"slime","name":"Слизень","class":"Support","baseHp":115,"baseAttack":12},
+ {"id":"gecko","name":"Ящер","class":"Warrior","baseHp":150,"baseAttack":18},
+ {"id":"mantis","name":"Бритвокрыл","class":"Assassin","baseHp":95,"baseAttack":26},
+ {"id":"beetle","name":"Панцирник","class":"Warrior","baseHp":180,"baseAttack":14},
+ {"id":"moth","name":"Пепельная моль","class":"Mage","baseHp":105,"baseAttack":24},
+ {"id":"rat","name":"Радиокрыс","class":"Shooter","baseHp":110,"baseAttack":22},
+ {"id":"spore","name":"Спороносец","class":"Warlock","baseHp":120,"baseAttack":17},
+ {"id":"hound","name":"Пустошный гончий","class":"Assassin","baseHp":120,"baseAttack":23},
+ {"id":"brute","name":"Мясник","class":"Berserk","baseHp":165,"baseAttack":25},
+ {"id":"medic","name":"Штопальщик","class":"Support","baseHp":130,"baseAttack":13},
+ {"id":"wisp","name":"Искра","class":"Mage","baseHp":90,"baseAttack":29},
+ {"id":"crawler","name":"Ползун","class":"Shooter","baseHp":105,"baseAttack":21},
+ {"id":"golem","name":"Свалочный голем","class":"Warrior","baseHp":210,"baseAttack":16},
+ {"id":"leech","name":"Кровосос","class":"Warlock","baseHp":125,"baseAttack":20},
+ {"id":"stalker","name":"Ночной ловец","class":"Berserk","baseHp":140,"baseAttack":27}
+]

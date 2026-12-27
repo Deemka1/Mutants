@@ -1,0 +1,9 @@
+{
+  "device": {"supportedOrientations": ["portrait"]},
+  "advertisement": {
+    "interstitial": {"preloadOnStart": true},
+    "rewarded": {"preloadOnStart": "mutants_bonus", "placementFallback": "mutants_bonus", "placements": [{"id": "mutants_bonus"}]}
+  },
+  "payments": [],
+  "leaderboards": [{"id": "mutants_wins", "isMain": true}]
+}

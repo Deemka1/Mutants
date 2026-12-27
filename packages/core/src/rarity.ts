@@ -1,0 +1,3 @@
+import {RARITIES,createMutant,speciesData} from './mutants';
+import type {Mutant,Rarity} from './types';
+export function mergeMutants(mutants:Mutant[],seed:string|number):Mutant { if(mutants.length!==3)throw new Error('Exactly three mutants required');const rarity=mutants[0]!.rarity;if(mutants.some(m=>m.rarity!==rarity))throw new Error('Mutants must have same rarity');const i=RARITIES.indexOf(rarity);if(i<0||i===RARITIES.length-1)throw new Error('Maximum rarity cannot be merged');const result=createMutant(seed,RARITIES[i+1] as Rarity);const parent=mutants[0]!;const data=speciesData(result.speciesId)!;return {...result,level:Math.max(...mutants.map(m=>m.level)),genes:parent.genes}; }

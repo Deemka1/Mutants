@@ -1,0 +1,17 @@
+[
+ {"id":"iron_skin","name":"Железная кожа","description":"Получает меньше урона","effect":{"type":"damageReduction","value":0.12}},
+ {"id":"predator","name":"Хищник","description":"Бонус к урону по цели с низким здоровьем","effect":{"type":"executeBonus","value":0.25}},
+ {"id":"regeneration","name":"Регенерация","description":"Восстанавливает здоровье каждый ход","effect":{"type":"regeneration","value":5}},
+ {"id":"rapid","name":"Быстрый старт","description":"Начинает бой с дополнительной инициативой","effect":{"type":"initiative","value":8}},
+ {"id":"venom","name":"Ядовитые железы","description":"Накладывает периодический урон","effect":{"type":"poison","value":4}},
+ {"id":"critical","name":"Точный удар","description":"Повышает шанс критического удара","effect":{"type":"criticalChance","value":0.12}},
+ {"id":"guardian","name":"Перехват","description":"Снижает урон по союзнику","effect":{"type":"allyGuard","value":0.1}},
+ {"id":"vampire","name":"Поглощение","description":"Возвращает часть нанесённого урона","effect":{"type":"lifesteal","value":0.08}},
+ {"id":"overload","name":"Перегрузка","description":"Каждый третий ход усиливает атаку","effect":{"type":"periodicPower","value":0.35}},
+ {"id":"focus","name":"Фокус","description":"Повышает точность и урон","effect":{"type":"flatAttack","value":3}},
+ {"id":"last_stand","name":"Последний рубеж","description":"Урон растёт при низком здоровье","effect":{"type":"lowHealthBonus","value":0.2}},
+ {"id":"healer","name":"Стимулятор","description":"Лечит самого раненого союзника","effect":{"type":"teamHeal","value":4}},
+ {"id":"hex","name":"Проклятие","description":"Ослабляет атаку противника","effect":{"type":"weaken","value":0.1}},
+ {"id":"splash","name":"Взрывная атака","description":"Наносит небольшой урон соседней цели","effect":{"type":"splash","value":0.25}},
+ {"id":"thorns","name":"Шипы","description":"Возвращает часть полученного урона","effect":{"type":"thorns","value":0.08}}
+]
