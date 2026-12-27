@@ -1,0 +1,43 @@
+name: MUTANTS CI and Cloudflare Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Materialize initial source snapshot if present
+        run: |
+          if [ -f mutants-source.tar.xz ]; then
+            tar -xJf mutants-source.tar.xz -C .
+            rm mutants-source.tar.xz
+            npm install --no-audit --no-fund
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Add MUTANTS vertical slice monorepo"
+            git push origin HEAD:main
+          fi
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Core tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: ${{ secrets.CLOUDFLARE_PAGES_PROJECT }}
+          directory: apps/client/dist
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
