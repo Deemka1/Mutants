@@ -7,7 +7,7 @@ type Screen='battle'|'merge'|'lab'|'collection'|'squad'|'shop'|'quests';
 export class GameScene extends Phaser.Scene {
  private state:GameState;private platform:PlatformAdapter;private selectedCell:number|null=null;private selectedMutant:string|null=null;private selectedSquadSlot=-1;private bufferPage=0;private collectionPage=0;private lastResult='';private battleLog:string[]=[];private screen:Screen='battle';private speed=false;private busy=false;
  constructor(platform:PlatformAdapter,initial?:GameState){super('GameScene');this.platform=platform;this.state={...createInitialState(),...(initial??{}),language:initial?.language??platform.getLanguage?.()??'ru'};}
- create(){this.cameras.main.setBackgroundColor('#0d111a');this.draw();this.events.once(Phaser.Scenes.Events.POST_RENDER,()=>this.platform.gameReady?.());this.scale.on('resize',()=>this.draw());}
+ create(){this.cameras.main.setBackgroundColor('#0d111a');this.draw();this.time.delayedCall(100,()=>this.platform.gameReady?.());this.scale.on('resize',()=>this.draw());}
  private async save(){try{await this.platform.saveCloud('save',this.state);}catch(e){console.warn('Save failed',e);}}
  private get lang(){return this.state.language;}
  private tr(k:Key){return t(this.lang,k);}
