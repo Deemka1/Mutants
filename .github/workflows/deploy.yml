@@ -75,7 +75,7 @@ jobs:
           for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
-          supabase db push --remote --yes
+          supabase db push --linked --yes
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test
