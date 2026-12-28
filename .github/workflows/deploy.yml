@@ -91,6 +91,9 @@ jobs:
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
           supabase db push --linked --yes
+      - name: Live server acceptance
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
+        run: node scripts/server-acceptance.mjs
       - name: Ensure Cloudflare Pages project exists
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && env.CF_PAGES_PROJECT != '' }}
         shell: bash

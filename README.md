@@ -22,7 +22,7 @@ npm run e2e
 ~~~
 
 ## Production server mode
-Production server mode is controlled by VITE_USE_SERVER=true and uses the dedicated Supabase project documented in docs/SUPABASE.md. Supabase owns identity, inventory, merge, lab, battle results and rewards. The client only renders returned state/log. Do not enable the flag until the server command set and client NetClient are fully deployed and verified.
+Production server mode is controlled by VITE_USE_SERVER=true and uses the dedicated Supabase project documented in docs/SUPABASE.md. Supabase owns identity, inventory, merge, lab, battle results and rewards. The client only renders returned state/log. The current production deployment uses the server command set and NetClient. Runtime acceptance is tracked in the CI workflow; do not treat a successful static-page check as gameplay acceptance.
 
 ## Structure
 - apps/client — Phaser UI, RU/EN, platform adapters, network client.

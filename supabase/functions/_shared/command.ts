@@ -5,6 +5,7 @@ import {
   type GameState, type Mutant, type EnemyType, type Position
 } from "../../../packages/core/src/index.ts";
 
+const ONBOARDING_REWARD = { essence: 100, boosters: 1 } as const;
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 function env(name: string) { const value = Deno.env.get(name); if (!value) throw new Error("Missing server environment: " + name); return value; }
@@ -100,7 +101,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
       next.questStep = Math.max(next.questStep, next.questStep >= 5 ? 6 : 2);
     }
     result = { battle, seed, enemy };
-    return { next, result, battleRecord: { user_id: userId, battle_id: String(body.client_request_id ?? crypto.randomUUID()), enemy, seed, result: battle } };
+    return { next, result };
   } else if (command === "cmd-disassemble") {
     const id = String(body.mutant_id ?? "");
     const mutant = next.mutants.find(m => m.id === id);
@@ -151,7 +152,9 @@ async function execute(command: string, state: GameState, body: Record<string, u
     const claims = (next as GameState & { claimedQuests?: string[] }).claimedQuests ?? [];
     if (claims.includes(questId)) throw new Error("quest_already_claimed");
     (next as GameState & { claimedQuests?: string[] }).claimedQuests = [...claims, questId];
-    result = { quest_id: questId, reward: {} };
+    next.essence += ONBOARDING_REWARD.essence;
+    next.boosters += ONBOARDING_REWARD.boosters;
+    result = { quest_id: questId, reward: ONBOARDING_REWARD };
   } else throw new Error("unknown_command");
   return { next, result };
 }
@@ -161,7 +164,7 @@ export async function handle(command: string, req: Request): Promise<Response> {
   try {
     const { userId, admin } = await authenticate(req);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
-    if (typeof body.user_id === "string" && body.user_id !== userId) return json({ error: "owner_mismatch" }, 403);
+    if (body.user_id !== undefined && body.user_id !== userId) return json({ error: "owner_mismatch" }, 403);
     if (command === "cmd-state") {
       const state = await loadState(admin, userId);
       return json({ state });
@@ -185,13 +188,6 @@ export async function handle(command: string, req: Request): Promise<Response> {
       const response = { state: applied.next, result: applied.result };
       const { error: commitError } = await admin.rpc("commit_game_operation", { p_user_id: userId, p_client_request_id: requestId, p_state: applied.next, p_result: response });
       if (commitError) throw commitError;
-      if (command === "cmd-battle" && (applied as any).battleRecord) {
-        await admin.from("battles").upsert((applied as any).battleRecord, { onConflict: "user_id,battle_id" });
-        await admin.from("leaderboard").upsert({ user_id: userId, score: applied.next.battleWins, wins: applied.next.battleWins, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-      }
-      if (command === "cmd-claim-quest") {
-        await admin.from("quest_claims").upsert({ user_id: userId, quest_id: String(body.quest_id), reward: {} }, { onConflict: "user_id,quest_id", ignoreDuplicates: true });
-      }
       return json(response);
     } catch (error) {
       await admin.from("operations").update({ status: "failed", result: { error: String(error instanceof Error ? error.message : error) }, updated_at: new Date().toISOString() }).eq("user_id", userId).eq("client_request_id", requestId).eq("status", "processing");

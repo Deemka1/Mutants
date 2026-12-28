@@ -4,8 +4,8 @@ declare global {interface Window {bridge?:any;}}
 /** Playgama Bridge adapter. Rewards are granted only after the SDK emits `rewarded`. */
 export class BridgeAdapter implements PlatformAdapter {
  private get bridge(){return window.bridge;}
- async init(){if(!this.bridge)throw new Error('Playgama Bridge script did not load');await this.bridge.initialize();}
- getLanguage(){return String(this.bridge?.platform?.language??'en').toLowerCase().startsWith('ru')?'ru':'en';}
+ async init(){if(!this.bridge){console.warn('Playgama Bridge unavailable; running browser fallback adapter.');return;}await this.bridge.initialize();}
+ getLanguage(){return String(this.bridge?.platform?.language??navigator.language??'ru').toLowerCase().startsWith('ru')?'ru':'en';}
  gameReady(){this.bridge?.setGameLoadingProgress?.(100);this.bridge?.platform?.sendMessage?.('game_ready');}
  isRewardedSupported(){return Boolean(this.bridge?.advertisement?.isRewardedSupported);}
  async getPlayer():Promise<PlayerInfo>{const p=this.bridge?.player;return {id:String(p?.id??'guest'),name:String(p?.name??'Player')};}
