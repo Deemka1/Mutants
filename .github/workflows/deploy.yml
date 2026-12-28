@@ -18,7 +18,7 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      VITE_USE_SERVER: 'false'
+      VITE_USE_SERVER: 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +54,14 @@ jobs:
             git commit -m "chore: sync npm lockfile"
             git push origin HEAD:main
           fi
+      - name: Core tests
+        run: npm test
+      - name: Production build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_USE_SERVER: 'true'
+        run: npm run build
       - name: Setup Supabase CLI
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' }}
         uses: supabase/setup-cli@v1
@@ -68,14 +76,6 @@ jobs:
           for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF"
           done
-      - name: Core tests
-        run: npm test
-      - name: Production build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_USE_SERVER: 'false'
-        run: npm run build
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test
