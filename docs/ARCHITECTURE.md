@@ -1,16 +1,15 @@
-# MUTANTS — архитектура вертикального среза
+# MUTANTS — architecture
 
-## Слои
+## Layers
+- apps/client: Vite + TypeScript + Phaser 3. UI, local presentation state, responsive canvas and i18n.
+- packages/core: pure deterministic TypeScript game rules; no Phaser, DOM or platform SDK dependency.
+- apps/client/src/platform: MockAdapter for offline development and BridgeAdapter for Playgama.
+- supabase/migrations and supabase/functions: server schema, RLS and authoritative commands.
 
-- `apps/client` — Vite + TypeScript + Phaser 3. Сцены, интерфейс, локальное состояние представления, адаптивный canvas и i18n.
-- `packages/core` — чистый TypeScript: модели, RNG, Merge, лут, буфер, лаборатория, мутанты, редкость, разбор, прогрессия, таланты и автобой. Не импортирует Phaser, DOM или SDK; расчёты детерминированы seed.
-- `apps/client/src/platform` — `PlatformAdapter`, `MockAdapter`, `BridgeAdapter`. Core не зависит от платформы.
-- `supabase/migrations` и `supabase/functions` — зарезервированы под ТЗ №2; в текущем спринте сервер не подключён.
+## Modes
+- Development: VITE_USE_SERVER=false; MockAdapter/local persistence; no Supabase required.
+- Production: VITE_USE_SERVER=true; anonymous Supabase identity, server-loaded progress and Edge Function commands. Local state is a rendering cache only.
 
-## Поток
-
-Phaser UI → core use-cases → GameState → PlatformAdapter (сохранение/платформенные функции). В ТЗ №2 сервер станет авторитетным для инвентаря, Merge, лаборатории, боёв и наград; он будет вызывать тот же `packages/core`.
-
-## Ограничения спринта
-
-Нет генераторов на поле, автомерджа, PvP-арены, заимствования/биржи, кланов, лидербордов и реального Supabase. Предметы поступают из PvE-лутa, квестов и магазина. Mock leaderboard — пустая заглушка.
+## Server flow
+Client obtains an access token from supabase-js and sends it with unique client_request_id. Edge Functions call Auth getUser(), derive owner exclusively from validated JWT, reserve the idempotency record, load canonical state, apply shared core rules, and commit state plus operation result. Client-supplied user ids, random seeds, rewards and battle results are ignored.
+Normalized child tables are synchronized from canonical profiles.state. RLS restricts direct client reads to the authenticated owner; clients cannot write gameplay state.
