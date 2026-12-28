@@ -1,8 +1,8 @@
-import {SeededRng} from './rng';
-import {rollLoot,type EnemyType} from './loot';
-import {speciesData} from './mutants';
-import {effectValue} from './talents';
-import type {BattleResult,BattleUnit,Mutant} from './types';
+import {SeededRng} from './rng.ts';
+import {rollLoot,type EnemyType} from './loot.ts';
+import {speciesData} from './mutants.ts';
+import {effectValue} from './talents.ts';
+import type {BattleResult,BattleUnit,Mutant} from './types.ts';
 interface Fighter {unit:BattleUnit;hp:number;maxHp:number;attack:number;alive:boolean;poison:number;}
 export function simulateBattle(squad:BattleUnit[],enemy:EnemyType='normal',seed:number|string=1):BattleResult {
  if(squad.length!==3)throw new Error('Squad must contain exactly three mutants');const rng=new SeededRng(seed);const enemyScale={normal:1,elite:1.45,boss:2.4,clanBoss:3.1}[enemy];

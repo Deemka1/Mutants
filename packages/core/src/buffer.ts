@@ -1,3 +1,3 @@
-import type {Item} from './types';
+import type {Item} from './types.ts';
 export function storeLoot(field:(Item|null)[],buffer:Item[],items:Item[]):{field:(Item|null)[];buffer:Item[]} { const f=[...field],b=[...buffer]; for(const item of items){const i=f.findIndex(x=>x===null);if(i<0)b.push(item);else f[i]=item;}return {field:f,buffer:b}; }
 export function withdrawBufferItem(field:(Item|null)[],buffer:Item[],bufferIndex:number):{field:(Item|null)[];buffer:Item[];ok:boolean} { if(bufferIndex<0||bufferIndex>=buffer.length||!field.includes(null))return {field:[...field],buffer:[...buffer],ok:false};const f=[...field],b=[...buffer];f[f.indexOf(null)]=b.splice(bufferIndex,1)[0]!;return {field:f,buffer:b,ok:true}; }
