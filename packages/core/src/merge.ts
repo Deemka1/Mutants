@@ -1,5 +1,5 @@
-import type {Item} from './types';
-import {createItem,isDnaItem} from './chains';
+import type {Item} from './types.ts';
+import {createItem,isDnaItem} from './chains.ts';
 export interface MergeResult { field:(Item|null)[]; created:Item|null; dnaJars:number; }
 export function mergeItems(field:(Item|null)[],from:number,to:number):MergeResult {
  if(field.length!==9) throw new Error('Merge field must be 3x3');

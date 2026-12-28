@@ -1,6 +1,6 @@
-import {SeededRng} from './rng';
-import {createItem} from './chains';
-import type {LootResult} from './types';
+import {SeededRng} from './rng.ts';
+import {createItem} from './chains.ts';
+import type {LootResult} from './types.ts';
 export type EnemyType='normal'|'elite'|'boss'|'clanBoss';
 const TABLE:Record<EnemyType,{drops:number[];essence:[number,number];weights:{chain:string;level:number;weight:number}[]}>={
  normal:{drops:[1,2],essence:[2,5],weights:[{chain:'scrap',level:1,weight:6},{chain:'bio',level:1,weight:4},{chain:'toxic',level:1,weight:2},{chain:'tech',level:1,weight:1}]},
