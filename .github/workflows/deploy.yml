@@ -64,14 +64,14 @@ jobs:
         run: npm run build
       - name: Setup Supabase CLI
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' }}
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: v2.stable
       - name: Link Supabase and apply migrations
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' }}
         shell: bash
         run: |
-          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase link --project-ref "$SUPABASE_PROJECT_REF"
           for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF"
           done
