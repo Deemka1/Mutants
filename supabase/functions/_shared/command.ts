@@ -47,7 +47,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
     const to = requireInt(body.to, 0, 8, "to_cell");
     const merged = mergeItems(next.field, from, to);
     next.field = merged.field; next.dnaJars += merged.dnaJars;
-    if (merged.dnaJars) next.questStep = Math.max(next.questStep, 3);
+    if (merged.dnaJars) next.questStep = Math.max(next.questStep, 3); else next.questStep = Math.max(next.questStep, next.questStep >= 5 ? 6 : 2);
     result = { created: merged.created, dnaJars: merged.dnaJars };
   } else if (command === "cmd-move-buffer") {
     const direction = body.direction;
@@ -67,7 +67,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
     if (next.dnaJars < 1 || next.essence < 5) throw new Error("insufficient_lab_resources");
     next.dnaJars--; next.essence -= 5;
     const seed = crypto.randomUUID();
-    const lab = runLab(seed, next.labAttempts, next.pity);
+    const lab = runLab(seed, next.labAttempts, next.pity, next.labAttempts === 0 ? { mutantChance: 1, pityLimit: 4 } : undefined);
     next.labAttempts++; next.pity = lab.pity;
     if (lab.type === "mutant" && lab.mutant) {
       next.mutants.push(lab.mutant);
@@ -97,7 +97,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
         const mutant = next.mutants.find(m => m.id === id);
         if (mutant) Object.assign(mutant, addBattleXp(mutant, enemy === "boss" ? 45 : enemy === "elite" ? 30 : 20));
       }
-      next.questStep = Math.max(next.questStep, 2);
+      next.questStep = Math.max(next.questStep, next.questStep >= 5 ? 6 : 2);
     }
     result = { battle, seed, enemy };
     return { next, result, battleRecord: { user_id: userId, battle_id: String(body.client_request_id ?? crypto.randomUUID()), enemy, seed, result: battle } };
