@@ -1,3 +1,3 @@
-import type {Mutant} from './types';
+import type {Mutant} from './types.ts';
 export function addBattleXp(mutant:Mutant,xp=20):Mutant {let level=mutant.level,total=mutant.xp+xp;while(total>=level*100){total-=level*100;level++;}return {...mutant,level,xp:total};}
 export function accelerateLevel(mutant:Mutant,boosters:number):{mutant:Mutant;spent:number} {if(boosters<=0)return {mutant,spent:0};const need=mutant.level*100-mutant.xp;const spent=Math.min(boosters,Math.ceil(need/50));const gained=Math.min(need,spent*50);return {mutant:{...mutant,xp:mutant.xp+gained>=mutant.level*100?0:mutant.xp+gained,level:mutant.xp+gained>=mutant.level*100?mutant.level+1:mutant.level},spent};}
