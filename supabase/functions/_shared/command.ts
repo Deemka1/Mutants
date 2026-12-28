@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   createInitialState, mergeItems, withdrawBufferItem, storeLoot, runLab,
-  simulateBattle, disassemble, buyShopItem, addBattleXp, createItem,
+  simulateBattle, disassemble, buyShopItem, addBattleXp, accelerateLevel, createItem,
   type GameState, type Mutant, type EnemyType, type Position
 } from "../../../packages/core/src/index.ts";
 
@@ -120,6 +120,30 @@ async function execute(command: string, state: GameState, body: Record<string, u
     }
     if (purchase.booster) next.boosters += purchase.booster;
     result = { purchase };
+  } else if (command === "cmd-set-squad") {
+    const squad = body.squad;
+    const positions = body.positions;
+    if (!Array.isArray(squad) || squad.length !== 3 || !Array.isArray(positions) || positions.length !== 3) throw new Error("invalid_squad");
+    const selected = squad.filter((x): x is string => typeof x === "string");
+    if (new Set(selected).size !== selected.length || selected.some(id => !next.mutants.some(m => m.id === id))) throw new Error("invalid_squad_member");
+    if (positions.some(x => !["front","middle","back"].includes(String(x)))) throw new Error("invalid_position");
+    next.squad = squad as (string|null)[];
+    next.positions = positions as Position[];
+    result = { squad: next.squad, positions: next.positions };
+  } else if (command === "cmd-lock-mutant") {
+    const mutant = next.mutants.find(m => m.id === String(body.mutant_id ?? ""));
+    if (!mutant) throw new Error("mutant_not_found");
+    if (typeof body.locked !== "boolean") throw new Error("invalid_lock_state");
+    mutant.locked = body.locked;
+    result = { mutant_id: mutant.id, locked: mutant.locked };
+  } else if (command === "cmd-accelerate") {
+    const mutant = next.mutants.find(m => m.id === String(body.mutant_id ?? ""));
+    if (!mutant) throw new Error("mutant_not_found");
+    if (next.boosters < 1) throw new Error("insufficient_boosters");
+    const accelerated = accelerateLevel(mutant, next.boosters);
+    Object.assign(mutant, accelerated.mutant);
+    next.boosters -= accelerated.spent;
+    result = { mutant, spent: accelerated.spent };
   } else if (command === "cmd-claim-quest") {
     const questId = String(body.quest_id ?? "");
     if (questId !== "onboarding_complete" || next.questStep < 6) throw new Error("quest_not_completed");
