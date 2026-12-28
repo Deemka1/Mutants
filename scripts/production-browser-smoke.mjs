@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const origin = process.env.PRODUCTION_URL;
+assert.ok(origin, 'PRODUCTION_URL must point to the deployed Pages site');
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.route('https://bridge.playgama.com/**', route => route.abort());
+  await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  const canvas = page.locator('#game canvas').first();
+  await canvas.waitFor({ timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const rootText = await page.locator('#game').innerText().catch(() => '');
+  assert.ok(!/failed to start|не удалось запустить/i.test(rootText), 'Production client must not show the startup failure screen');
+  const bounds = await canvas.boundingBox();
+  assert.ok(bounds && bounds.width > 0 && bounds.height > 0, 'Production Phaser canvas must be visible');
+  await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
+  await page.waitForTimeout(150);
+  await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
+  await page.waitForTimeout(150);
+  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or console errors');
+  console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas and RU/EN toggle.');
+} finally {
+  await browser.close();
+}

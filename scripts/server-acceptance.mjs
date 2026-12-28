@@ -138,6 +138,7 @@ assert.ok(purchase.result.purchase && purchase.state.essence < beforeShop, 'Shop
 const finalState = ok(await call('cmd-state'), 'final state reload').state;
 assert.equal(finalState.essence, purchase.state.essence, 'Shop balance must persist');
 
+await client.realtime.disconnect();
 console.log(JSON.stringify({
   ok: true,
   user_id: auth.user.id,
