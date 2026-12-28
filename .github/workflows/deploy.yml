@@ -43,7 +43,7 @@ jobs:
         run: |
           if ! git diff --quiet -- package-lock.json; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config user.email "41898282+users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore: sync npm lockfile"
             git push origin HEAD:main
@@ -56,6 +56,18 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: npm run e2e
+      - name: Ensure Cloudflare Pages project exists
+        if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && env.CF_PAGES_PROJECT != '' }}
+        shell: bash
+        run: |
+          output=$(npx --yes wrangler@4 pages project create "$CF_PAGES_PROJECT" --production-branch=main 2>&1) || {
+            echo "$output"
+            if ! grep -qi "already exists" <<< "$output"; then
+              exit 1
+            fi
+            echo "Pages project already exists; continuing."
+          }
+          if [ -n "$output" ]; then echo "$output"; fi
       - name: Deploy to Cloudflare Pages
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && env.CF_PAGES_PROJECT != '' }}
         uses: cloudflare/wrangler-action@v4
