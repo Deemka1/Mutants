@@ -10,10 +10,14 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "e2e": "node e2e/smoke.mjs"
   },
-  "workspaces": ["apps/client", "packages/core"],
+  "workspaces": [
+    "apps/client",
+    "packages/core"
+  ],
   "devDependencies": {
     "playwright": "^1.57.0",
     "typescript": "^5.7.3",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "ws": "^8.18.3"
   }
 }

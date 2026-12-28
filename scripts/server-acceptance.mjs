@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_ANON_KEY;
 assert.ok(url && key, 'Supabase URL and publishable anon key are required');
-const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: ws } });
 const uid = () => crypto.randomUUID();
 
 const { data: auth, error: authError } = await client.auth.signInAnonymously();
