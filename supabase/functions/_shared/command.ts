@@ -107,6 +107,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
     if (!mutant) throw new Error("mutant_not_found");
     const high = mutant.rarity === "Legendary" || mutant.rarity === "Mythic";
     const reward = disassemble(mutant, high ? body.confirmed === true : true, crypto.randomUUID());
+    if (!reward) throw new Error("disassembly_cancelled");
     next.essence += reward.essence; next.geneFragments += reward.geneFragments;
     next.mutants = next.mutants.filter(m => m.id !== id);
     next.squad = next.squad.map(x => x === id ? null : x);
@@ -160,6 +161,7 @@ export async function handle(command: string, req: Request): Promise<Response> {
   try {
     const { userId, admin } = await authenticate(req);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    if (typeof body.user_id === "string" && body.user_id !== userId) return json({ error: "owner_mismatch" }, 403);
     if (command === "cmd-state") {
       const state = await loadState(admin, userId);
       return json({ state });
