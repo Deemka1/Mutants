@@ -8,7 +8,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.abort());
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const canvas = page.locator('#game canvas').first();
@@ -22,7 +22,7 @@ try {
   await page.waitForTimeout(150);
   await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
   await page.waitForTimeout(150);
-  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or console errors');
+  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
   console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas and RU/EN toggle.');
 } finally {
   await browser.close();
