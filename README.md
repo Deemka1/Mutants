@@ -25,11 +25,15 @@ npm run typecheck
 npm run e2e
 ```
 
+## Supabase server foundation
+
+База MUTANTS создана в EU North. Схема и RLS применены; подробности и необходимые GitHub secrets — в [`docs/SUPABASE.md`](docs/SUPABASE.md). Пока Edge Functions и клиентская маршрутизация команд не готовы, `VITE_USE_SERVER=false` и локальный игровой режим остаётся включённым. Не включать серверный режим до завершения ТЗ №2.
+
 ## Структура
 
 - `apps/client` — Phaser UI, RU/EN, platform adapters.
 - `packages/core` — детерминированное игровое ядро и Vitest.
-- `supabase/migrations`, `supabase/functions` — заглушки для ТЗ №2.
+- `supabase/migrations` — миграции серверной схемы; `supabase/functions` — Edge Functions (в процессе ТЗ №2).
 - `docs/ARCHITECTURE.md`, `docs/adr` — архитектура и ADR.
 
 В dev используется `MockAdapter`. В production выбирается `BridgeAdapter` (Playgama Bridge v2). SDK инициализируется до запуска Phaser; сохранение в production идёт через Bridge Storage, `game_ready` отправляется после первого кадра, а пауза/звук синхронизируются с событиями платформы. Конфигурация SDK лежит в `apps/client/public/playgama-bridge-config.json`. Cloudflare Pages deploy настраивается GitHub Actions; secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`.
