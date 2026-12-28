@@ -65,7 +65,7 @@ jobs:
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
           supabase db push --remote --yes
-          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest; do
+          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF"
           done
       - name: Core tests

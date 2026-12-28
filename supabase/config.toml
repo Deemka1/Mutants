@@ -1,11 +1,9 @@
 project_id = "scwajxfngntwdybeexrz"
-
 [api]
 enabled = true
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
-
 [functions.cmd-state]
 verify_jwt = true
 [functions.cmd-merge]
@@ -21,4 +19,10 @@ verify_jwt = true
 [functions.cmd-buy]
 verify_jwt = true
 [functions.cmd-claim-quest]
+verify_jwt = true
+[functions.cmd-set-squad]
+verify_jwt = true
+[functions.cmd-lock-mutant]
+verify_jwt = true
+[functions.cmd-accelerate]
 verify_jwt = true
