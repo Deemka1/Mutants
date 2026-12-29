@@ -69,12 +69,13 @@ try{
  const bossBattle=ok(await call(member,'cmd-battle',{mode:'boss',boss_id:'marsh_brute',stage:1,borrow_grant_id:rent2.result.grant.id,borrow_slot:2}),'boss stage borrowed battle');assert.equal(bossBattle.result.borrowed.source,'bourse');const bossGrant=await admin.from('borrow_grants').select('consumed').eq('id',rent2.result.grant.id).single();assert.ifError(bossGrant.error);assert.equal(bossGrant.data.consumed,true);
  const extraListing=ok(await call(invitee,'cmd-bourse-list',{mutant_id:invitee.team[0].id,price:10}),'fourth listing by second owner').result.listing;
  denied(await call(member,'cmd-bourse-rent',{listing_id:extraListing.id}),'bourse_daily_limit','daily rent limit');
- const clanRequest=ok(await call(member,'cmd-clan-borrow-request',{owner_id:leader.uid,mutant_id:leader.team[1].id}),'clan borrow request').result.request;
+ const leaderProfile=await admin.from('profiles').select('state').eq('id',leader.uid).single();assert.ifError(leaderProfile.error);const leaderState=structuredClone(leaderProfile.data.state);const extraMutant={...structuredClone(leader.team[0]),id:'clan-extra-'+id(),locked:false};leaderState.mutants.push(extraMutant);const extraSaved=await admin.rpc('sync_game_state',{p_user_id:leader.uid,p_state:leaderState});assert.ifError(extraSaved.error);
+ const clanRequest=ok(await call(member,'cmd-clan-borrow-request',{owner_id:leader.uid,mutant_id:leader.team[2].id}),'clan borrow request').result.request;
  const clanGrant=ok(await call(leader,'cmd-clan-borrow-approve',{request_id:clanRequest.id}),'approve clan borrow').result.grant;
  const clanAttack=ok(await call(member,'cmd-clan-boss-attack',{borrow_grant_id:clanGrant.id,borrow_slot:2}),'clan boss borrowed attack');
  assert.equal(clanAttack.result.borrowed.source,'clan');
  const clanGrantRow=await admin.from('borrow_grants').select('consumed').eq('id',clanGrant.id).single();assert.ifError(clanGrantRow.error);assert.equal(clanGrantRow.data.consumed,true);
- const secondClanReq=ok(await call(member,'cmd-clan-borrow-request',{owner_id:leader.uid,mutant_id:leader.team[2].id}),'second clan borrow request').result.request;denied(await call(leader,'cmd-clan-borrow-approve',{request_id:secondClanReq.id}),'clan_borrow_daily_limit','clan borrow daily limit');
+ const secondClanReq=ok(await call(member,'cmd-clan-borrow-request',{owner_id:leader.uid,mutant_id:extraMutant.id}),'second clan borrow request').result.request;denied(await call(leader,'cmd-clan-borrow-approve',{request_id:secondClanReq.id}),'clan_borrow_daily_limit','clan borrow daily limit');
  const ownerMember=await admin.from('clan_members').select('contribution').eq('clan_id',clanId).eq('user_id',leader.uid).single();assert.ifError(ownerMember.error);assert.ok(ownerMember.data.contribution>=1);
  ok(await call(member,'cmd-clan-leave'),'leave clan');
  console.log('social acceptance: clans, roles, contribution, shared boss HP/limit/claim, bourse, one-use PvE borrow, owner reward and arena rejection passed');
