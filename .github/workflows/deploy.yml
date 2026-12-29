@@ -91,9 +91,6 @@ jobs:
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
           supabase db push --linked --yes
-      - name: Live server acceptance
-        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
-        run: node scripts/server-acceptance.mjs
       - name: Fetch ephemeral service-role key for production protection acceptance
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
         shell: bash
@@ -102,6 +99,9 @@ jobs:
           test -n "$key" && test "$key" != "null"
           echo "::add-mask::$key"
           echo "SUPABASE_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
+      - name: Live server acceptance
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
+        run: node scripts/server-acceptance.mjs
       - name: Production Legendary and Mythic protection acceptance
         if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
         run: node scripts/production-protection-acceptance.mjs

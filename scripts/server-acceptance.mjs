@@ -6,6 +6,9 @@ const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_ANON_KEY;
 assert.ok(url && key, 'Supabase URL and publishable anon key are required');
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: ws } });
+const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+assert.ok(adminKey, 'Ephemeral service-role key is required for isolated acceptance setup and cleanup');
+const admin = createClient(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const uid = () => crypto.randomUUID();
 
 const { data: auth, error: authError } = await client.auth.signInAnonymously();
@@ -32,6 +35,7 @@ function rejected(result, status, code, label) {
   if (code) assert.equal(result.detail?.error, code, label + ': unexpected error code');
 }
 
+try {
 let state = ok(await call('cmd-state'), 'initial state').state;
 assert.ok(state.field?.length === 9 && Array.isArray(state.buffer) && Array.isArray(state.mutants), 'Initial board, buffer and mutant collection must exist');
 assert.ok(Number.isInteger(state.essence) && Number.isInteger(state.dnaJars), 'Initial resources must exist');
@@ -78,6 +82,20 @@ assert.ok(state.buffer.length > 0, 'Buffer contents must persist');
 ok(await call('cmd-move-buffer', { direction: 'withdraw', index: 0 }), 'withdraw buffer item');
 state = ok(await call('cmd-state'), 'state after buffer withdraw').state;
 assert.equal(state.buffer.length, 0, 'Withdrawn buffer item must be removed');
+const prepared = {
+  ...state,
+  field: [
+    { id: 'acceptance-scrap4-a', chainId: 'scrap', level: 4, name: 'Узел привода' },
+    { id: 'acceptance-scrap4-b', chainId: 'scrap', level: 4, name: 'Узел привода' },
+    null, null, null, null, null, null, null
+  ],
+  buffer: [],
+  dnaJars: 0,
+  essence: Math.max(100, state.essence)
+};
+const { error: preparedError } = await admin.from('profiles').update({ state: prepared, updated_at: new Date().toISOString() }).eq('id', auth.user.id);
+assert.ifError(preparedError);
+state = ok(await call('cmd-state'), 'state after controlled DNA setup').state;
 
 const scrap4 = () => state.field.map((item, index) => ({ item, index })).filter(x => x.item?.chainId === 'scrap' && x.item.level === 4);
 let highItems = scrap4();
@@ -151,10 +169,17 @@ assert.ok(purchase.result.purchase && purchase.state.essence < beforeShop, 'Shop
 const finalState = ok(await call('cmd-state'), 'final state reload').state;
 assert.equal(finalState.essence, purchase.state.essence, 'Shop balance must persist');
 
-await client.realtime.disconnect();
 console.log(JSON.stringify({
   ok: true,
   user_id: auth.user.id,
   checks: ['anonymous-auth','state-reload','buy-idempotency','forged-user-rejected','unknown-mutant-rejected','server-battle','leaderboard','merge','buffer-store-withdraw','dna-lab','quest-one-time-reward','quest-claim-persisted','locked-mutant-protection','disassembly-essence','shop-deduct-and-grant'],
   quest_reward: { essence: 100, boosters: 1 }
 }, null, 2));
+} finally {
+  await client.realtime.disconnect();
+  const { error: cleanupError } = await admin.auth.admin.deleteUser(auth.user.id);
+  if (cleanupError) throw new Error('Failed to delete live acceptance account ' + auth.user.id + ': ' + cleanupError.message);
+  const { data: residue, error: residueError } = await admin.from('profiles').select('id').eq('id', auth.user.id).maybeSingle();
+  assert.ifError(residueError);
+  assert.equal(residue, null, 'Live acceptance account data must be deleted');
+}
