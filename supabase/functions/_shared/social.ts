@@ -98,7 +98,7 @@ async function dispatch(cmd:string,db:any,uid:string,b:any){
   const a=await db.from("clan_boss_attacks").insert({cycle_id:cycle.id,clan_id:m.clan_id,user_id:uid,damage,seed,log:battle.log,client_request_id:String(b.client_request_id)});fail(a.error);
   const old=await db.from("clan_boss_contributions").select("damage").eq("cycle_id",cycle.id).eq("user_id",uid).maybeSingle();fail(old.error);const sum=Number(old.data?.damage??0)+damage;const co=await db.from("clan_boss_contributions").upsert({cycle_id:cycle.id,user_id:uid,damage:sum,updated_at:new Date().toISOString()},{onConflict:"cycle_id,user_id"});fail(co.error);
   const clanScore=await db.from("clans").update({score:Number(m.clans.score)+damage}).eq("id",m.clan_id);fail(clanScore.error);if(grant)await consumeBorrow(db,grant);
-  return {battle,damage,hp_remaining:hp,phase,defeated:hp===0,contribution:sum,borrowed:borrowed?{mutant_id:borrowed.id,owner_id:grant.owner_id,source:grant.source}:null};
+  return {battle,cycle:{...cycle,hp_remaining:hp,phase,defeated_at:hp===0?new Date().toISOString():cycle.defeated_at},damage,hp_remaining:hp,phase,defeated:hp===0,contribution:sum,borrowed:borrowed?{mutant_id:borrowed.id,owner_id:grant.owner_id,source:grant.source}:null};
  }
  if(cmd==="cmd-clan-boss-claim"){
   const m=await membership(db,uid),cycle=await getCycle(db,m.clans);const mine=await db.from("clan_boss_contributions").select("damage").eq("cycle_id",cycle.id).eq("user_id",uid).maybeSingle();fail(mine.error);const myDamage=Number(mine.data?.damage??0);if(myDamage<1)throw Error("clan_boss_no_contribution");

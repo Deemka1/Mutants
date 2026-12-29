@@ -185,7 +185,7 @@ export async function handle(command: string, req: Request): Promise<Response> {
     }
     try {
       const current = await loadState(admin, userId);
-      let commandBody={...body,client_request_id:requestId};
+      let commandBody={...body,client_request_id:requestId};delete commandBody.borrowed_mutant;delete commandBody.borrow_owner_id;delete commandBody.borrow_source;
       let borrowGrantId:string|null=null;
       if(command==="cmd-battle"&&body.borrow_grant_id){
         if(body.mode!=="boss"&&body.mode!==undefined&&body.mode!=="standard")throw new Error("borrow_source_not_allowed");
