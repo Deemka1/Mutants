@@ -9,7 +9,7 @@ export class BootScene extends Phaser.Scene {
   const progress=this.add.rectangle(90,482,0,5,0x7cff4f,1).setOrigin(0,.5);
   this.load.on('progress',(value:number)=>{progress.width=300*value;});
   this.load.atlas('mutants-atlas','/assets/mutants-atlas.svg','/assets/mutants-atlas.json');
-  for(const id of ['slime','gecko','mantis','beetle','moth','rat','spore','hound','brute','medic','wisp','crawler','golem','leech','stalker'])this.load.svg(`character-${id}`,`/assets/characters/${id}.svg`,{width:256,height:284});
+  for(const id of ['slime','gecko','mantis','beetle','moth','rat','spore','hound','brute','medic','wisp','crawler','golem','leech','stalker'])this.load.image(`character-${id}`,`/assets/characters/${id}.svg`,{width:256,height:284});
  }
  create(){this.scene.start('GameScene');}
 }
