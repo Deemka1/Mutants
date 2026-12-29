@@ -48,9 +48,10 @@ try{
  const bossAfter=ok(await call(leader,'cmd-clan-boss-state'),'clan boss after attacks').result;
  assert.ok(bossAfter.cycle.hp_remaining<bossBefore.cycle.hp_remaining,'shared clan HP must decrease');
  const phase=ok(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'phase claim');assert.ok(phase.result.reward.essence>=1);
- denied(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'duplicate key value violates unique constraint','phase claim once');
+ denied(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'clan_boss_reward_already_claimed','phase claim once');
  const listing=ok(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[0].id,price:100}),'bourse list').result.listing;
  denied(await call(leader,'cmd-bourse-rent',{listing_id:listing.id}),'cannot_rent_own_mutant','cannot rent own mutant');
+ denied(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[1].id,price:1001}),'invalid_bourse_price','price upper bound');
  const rent=ok(await call(member,'cmd-bourse-rent',{listing_id:listing.id}),'bourse rent').result;
  assert.equal(rent.paid,100);assert.equal(rent.owner_share,70);
  const arenaDenied=await call(member,'cmd-arena-battle',{borrow_grant_id:rent.grant.id});denied(arenaDenied,'arena_borrowed_mutant_forbidden','arena must reject borrow grant');
@@ -58,7 +59,14 @@ try{
  assert.equal(battle.result.borrowed.owner_id,leader.uid);
  const grant=await admin.from('borrow_grants').select('consumed').eq('id',rent.grant.id).single();assert.ifError(grant.error);assert.equal(grant.data.consumed,true);
  const ownerAfter=await admin.from('profiles').select('state').eq('id',leader.uid).single();assert.ifError(ownerAfter.error);assert.ok(ownerAfter.data.state.essence>=570,'owner fixed share reward should be credited');
+ denied(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[0].id,price:100}),'bourse_mutant_cooldown','mutant cooldown after rental');
  ok(await call(leader,'cmd-bourse-unlist',{listing_id:listing.id}),'bourse unlist');
+ const listing2=ok(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[1].id,price:20}),'second bourse listing').result.listing;
+ const listing3=ok(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[2].id,price:20}),'third bourse listing').result.listing;
+ const rent2=ok(await call(member,'cmd-bourse-rent',{listing_id:listing2.id}),'second daily rental');
+ const rent3=ok(await call(member,'cmd-bourse-rent',{listing_id:listing3.id}),'third daily rental');
+ const extraListing=ok(await call(invitee,'cmd-bourse-list',{mutant_id:invitee.team[0].id,price:10}),'fourth listing by second owner').result.listing;
+ denied(await call(member,'cmd-bourse-rent',{listing_id:extraListing.id}),'bourse_daily_limit','daily rent limit');
  const clanRequest=ok(await call(member,'cmd-clan-borrow-request',{owner_id:leader.uid,mutant_id:leader.team[1].id}),'clan borrow request').result.request;
  const clanGrant=ok(await call(leader,'cmd-clan-borrow-approve',{request_id:clanRequest.id}),'approve clan borrow').result.grant;
  const clanAttack=ok(await call(member,'cmd-clan-boss-attack',{borrow_grant_id:clanGrant.id,borrow_slot:2}),'clan boss borrowed attack');
