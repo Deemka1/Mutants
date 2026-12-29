@@ -3,13 +3,15 @@ import {MockAdapter} from './MockAdapter';
 declare global {interface Window {bridge?:any;}}
 /** Playgama Bridge adapter. Rewards are granted only after the SDK emits `rewarded`. */
 export class BridgeAdapter implements PlatformAdapter {
+ private pauseHandler:((paused:boolean)=>void)|null=null;
  private get bridge(){return window.bridge;}
- async init(){if(!this.bridge){console.warn('Playgama Bridge unavailable; running browser fallback adapter.');return;}await this.bridge.initialize();}
+ setPauseHandler(handler:(paused:boolean)=>void){this.pauseHandler=handler;}
+ async init(){if(!this.bridge){console.warn('Playgama Bridge unavailable; running browser fallback adapter.');return;}await this.bridge.initialize();this.bridge.platform?.on?.(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED,(paused:boolean)=>this.pauseHandler?.(paused));}
  getLanguage(){return String(this.bridge?.platform?.language??navigator.language??'ru').toLowerCase().startsWith('ru')?'ru':'en';}
  gameReady(){this.bridge?.setGameLoadingProgress?.(100);this.bridge?.platform?.sendMessage?.('game_ready');}
  isRewardedSupported(){return Boolean(this.bridge?.advertisement?.isRewardedSupported);}
  async getPlayer():Promise<PlayerInfo>{const p=this.bridge?.player;return {id:String(p?.id??'guest'),name:String(p?.name??'Player')};}
- async showRewarded():Promise<boolean>{const ad=this.bridge?.advertisement;if(!ad?.isRewardedSupported)return false;return new Promise(resolve=>{let settled=false;const finish=(value:boolean)=>{if(settled)return;settled=true;ad.off?.(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);resolve(value);};const onState=(state:string)=>{if(state==='rewarded')finish(true);else if(state==='closed'||state==='failed')finish(false);};ad.on(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);try{ad.showRewarded('mutants_bonus');}catch{finish(false);}});}
+ async showRewarded():Promise<boolean>{const ad=this.bridge?.advertisement;if(!ad?.isRewardedSupported)return false;return new Promise(resolve=>{let settled=false;const finish=(value:boolean)=>{if(settled)return;settled=true;ad.off?.(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);this.pauseHandler?.(false);resolve(value);};const onState=(state:string)=>{if(state==='rewarded')finish(true);else if(state==='closed'||state==='failed')finish(false);};this.pauseHandler?.(true);ad.on(this.bridge.EVENT_NAME.REWARDED_STATE_CHANGED,onState);try{ad.showRewarded('mutants_bonus');}catch{finish(false);}});}
  async showInterstitial(){if(this.bridge?.advertisement?.isInterstitialSupported)await this.bridge.advertisement.showInterstitial();}
  async saveCloud<T>(key:string,value:T){await this.bridge.storage.set([key],[JSON.stringify(value)]);}
  async loadCloud<T>(key:string):Promise<T|null>{const values=await this.bridge.storage.get([key]);const raw=values?.[0];if(!raw)return null;try{return JSON.parse(raw) as T;}catch{return null;}}

@@ -7,12 +7,12 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push('pageerror: '+error.message));\n  page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.abort());
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const canvas = page.locator('#game canvas').first();
-  await canvas.waitFor({ timeout: 30000 });
+  try { await canvas.waitFor({ timeout: 30000 }); } catch (error) { const rootText = await page.locator('#game').innerText().catch(() => ''); throw new Error('Phaser canvas did not appear; root=' + JSON.stringify(rootText) + '; browserErrors=' + JSON.stringify(errors) + '; cause=' + error.message); }
   await page.waitForTimeout(1200);
   const rootText = await page.locator('#game').innerText().catch(() => '');
   assert.ok(!/failed to start|не удалось запустить/i.test(rootText), 'Production client must not show the startup failure screen');
