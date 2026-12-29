@@ -11,14 +11,15 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '
 let page;
 try {
   page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
-  const errors = [];
+  const errors = []; const scriptResponses = [];
   page.on('pageerror', error => errors.push('pageerror: '+error.message));
+  page.on('response', response => { if (response.request().resourceType() === 'script') scriptResponses.push({url:response.url(),status:response.status(),contentType:response.headers()['content-type']??''}); });
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.bridge = undefined;' }));
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const canvas = page.locator('#game canvas').first();
-  try { await canvas.waitFor({ timeout: 30000 }); } catch (error) { const rootText = await page.locator('#game').innerText().catch(() => ''); throw new Error('Phaser canvas did not appear; root=' + JSON.stringify(rootText) + '; browserErrors=' + JSON.stringify(errors) + '; cause=' + error.message); }
+  try { await canvas.waitFor({ timeout: 30000 }); } catch (error) { const rootText = await page.locator('#game').innerText().catch(() => ''); throw new Error('Phaser canvas did not appear; root=' + JSON.stringify(rootText) + '; browserErrors=' + JSON.stringify(errors) + '; scripts=' + JSON.stringify(scriptResponses) + '; scriptTags=' + JSON.stringify(await page.locator('script').evaluateAll(xs=>xs.map(x=>({src:x.src,type:x.type})) )) + '; cause=' + error.message); }
   await page.waitForTimeout(1200);
   const rootText = await page.locator('#game').innerText().catch(() => '');
   assert.ok(!/failed to start|не удалось запустить/i.test(rootText), 'Production client must not show the startup failure screen');

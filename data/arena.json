@@ -66,14 +66,14 @@
     {
       "id": "bot-scrap-1",
       "name": "Ржавый дозор",
-      "power": 110,
+      "power": 299,
       "team": [
         {
           "mutant": {
             "id": "bot-rat",
             "speciesId": "rat",
             "name": "Мутокрыс",
-            "class": "Warrior",
+            "class": "Shooter",
             "rarity": "Common",
             "level": 1,
             "xp": 0,
@@ -91,7 +91,7 @@
             "id": "bot-gecko",
             "speciesId": "gecko",
             "name": "Геккон",
-            "class": "Shooter",
+            "class": "Warrior",
             "rarity": "Common",
             "level": 1,
             "xp": 0,
@@ -124,17 +124,18 @@
           },
           "position": "back"
         }
-      ]
+      ],
+      "maxTrophies": 600
     },
     {
       "id": "bot-scrap-2",
       "name": "Пыльные охотники",
-      "power": 145,
+      "power": 352,
       "team": [
         {
           "mutant": {
             "id": "bot-wolf",
-            "speciesId": "wolf",
+            "speciesId": "hound",
             "name": "Пустынный волк",
             "class": "Assassin",
             "rarity": "Common",
@@ -152,7 +153,7 @@
         {
           "mutant": {
             "id": "bot-boar",
-            "speciesId": "boar",
+            "speciesId": "golem",
             "name": "Кабан",
             "class": "Warrior",
             "rarity": "Common",
@@ -187,7 +188,8 @@
           },
           "position": "back"
         }
-      ]
+      ],
+      "maxTrophies": 600
     }
   ]
 }

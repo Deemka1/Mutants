@@ -38,3 +38,6 @@ begin
  return jsonb_build_object('rolled_over',true,'closed_season',v_old.id,'new_season',v_new,'snapshots',v_count);
 end;$$;
 revoke all on function public.rollover_arena_season() from public,anon,authenticated;grant execute on function public.rollover_arena_season() to service_role;
+
+alter table public.arena_matches drop constraint if exists arena_matches_status_check;
+alter table public.arena_matches add constraint arena_matches_status_check check(status in ('pending','resolving','completed','expired'));
