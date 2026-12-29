@@ -9,23 +9,24 @@ export class BootScene extends Phaser.Scene {
   const progress=this.add.rectangle(90,482,0,5,0x7cff4f,1).setOrigin(0,.5);
   this.load.on('progress',(value:number)=>{progress.width=300*value;});
   this.load.atlas('mutants-atlas','/assets/mutants-atlas.svg','/assets/mutants-atlas.json');
-  this.load.image('character-slime','/assets/characters/slime.png');
-  this.load.image('character-gecko','/assets/characters/gecko.png');
-  this.load.image('character-mantis','/assets/characters/mantis.png');
-  this.load.image('character-beetle','/assets/characters/beetle.png');
-  this.load.image('character-moth','/assets/characters/moth.png');
-  this.load.image('character-rat','/assets/characters/rat.png');
-  this.load.image('character-spore','/assets/characters/spore.png');
-  this.load.image('character-hound','/assets/characters/hound.png');
-  this.load.image('character-brute','/assets/characters/brute.png');
-  this.load.image('character-medic','/assets/characters/medic.png');
-  this.load.image('character-wisp','/assets/characters/wisp.png');
-  this.load.image('character-crawler','/assets/characters/crawler.png');
-  this.load.image('character-golem','/assets/characters/golem.png');
-  this.load.image('character-leech','/assets/characters/leech.png');
-  this.load.image('character-stalker','/assets/characters/stalker.png');
-  this.load.image('boss-marsh_brute','/assets/characters/bosses/marsh_brute.png');
-  this.load.image('boss-scrapyard_titan','/assets/characters/bosses/scrapyard_titan.png');
-  this.load.image('boss-spore_queen','/assets/characters/bosses/spore_queen.png'); }
- create(){this.scene.start('GameScene');}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ }
+ create(){void this.preparePortraits().finally(()=>this.scene.start('GameScene'));}
+ private async preparePortraits(){const assets=[['character-slime','/assets/characters/slime.png'],['character-gecko','/assets/characters/gecko.png'],['character-mantis','/assets/characters/mantis.png'],['character-beetle','/assets/characters/beetle.png'],['character-moth','/assets/characters/moth.png'],['character-rat','/assets/characters/rat.png'],['character-spore','/assets/characters/spore.png'],['character-hound','/assets/characters/hound.png'],['character-brute','/assets/characters/brute.png'],['character-medic','/assets/characters/medic.png'],['character-wisp','/assets/characters/wisp.png'],['character-crawler','/assets/characters/crawler.png'],['character-golem','/assets/characters/golem.png'],['character-leech','/assets/characters/leech.png'],['character-stalker','/assets/characters/stalker.png'],['boss-marsh_brute','/assets/characters/bosses/marsh_brute.png'],['boss-scrapyard_titan','/assets/characters/bosses/scrapyard_titan.png'],['boss-spore_queen','/assets/characters/bosses/spore_queen.png'] ] as const;await Promise.all(assets.map(async([key,url])=>{try{const response=await fetch(url,{method:'HEAD',cache:'no-cache'});if(!response.ok)return;const image=new Image();image.src=url;await image.decode();this.textures.addImage(key,image);}catch{/* Missing art keeps the bright vector fallback. */}}));}
 }
