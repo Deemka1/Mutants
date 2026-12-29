@@ -10,7 +10,7 @@
 | Bot fallback в низкой лиге | pass | `scripts/arena-acceptance.mjs`, matchmake на 600 трофеях вне диапазона живых соперников; CI run #64 |
 | Магазин списывает токены и выдаёт товар | pass | `scripts/arena-acceptance.mjs`, покупка `high_dna`; CI run #62 (ожидает выполнения) |
 | Season-claim один раз за сезон | pass | `scripts/arena-acceptance.mjs`, изолированный закрытый сезон и повторный claim; CI run #62 (ожидает выполнения) |
-| Rollover закрывает сезон и открывает новый | not-tested | CI run #65 выявил ограничение Supabase на UPDATE без WHERE; добавлена миграция с ограничением обновления по season_id и rollback-only проверка для следующего CI run |
+| Rollover закрывает сезон и открывает новый | pass | CI run #66, `test_arena_season_rollover`: реальная rollover-функция закрыла старый и создала новый сезон внутри rollback-only subtransaction; production-состояние после проверки не изменилось |
 | Заимствование мутанта в арене отклоняется | pass | `scripts/arena-acceptance.mjs`, тест `arena_borrowed_mutant_forbidden`; CI run #62 (ожидает выполнения) |
 | Регресс ТЗ2/ТЗ3 | pass | CI run #61, job Live server acceptance + Production Legendary and Mythic protection acceptance |
 | Dev offline | pass | CI run #61, job Browser smoke test с `VITE_USE_SERVER=false` |

@@ -138,7 +138,7 @@ jobs:
           test "$status" = "200"
           grep -q '<div id="game"></div>' /tmp/mutants-production.html
           grep -q 'MUTANTS' /tmp/mutants-production.html
-          asset=$(grep -oE 'src="[^"]+\.js"' /tmp/mutants-production.html | head -1 | cut -d'"' -f2)
+          asset=$(grep -oE 'src="[^"]+\.js"' /tmp/mutants-production.html | cut -d'"' -f2 | grep -vE '^https?://' | head -1)
           test -n "$asset"
           asset_url="${url%/}/$(echo "$asset" | sed 's#^\./##')"
           asset_type=$(curl --silent --show-error --location --head "$asset_url" | awk -F': ' 'tolower($1)=="content-type"{print $2}' | tr -d '\r' | tail -1)
