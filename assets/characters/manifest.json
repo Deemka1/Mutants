@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "style": "bright-cartoon-chunky",
+  "generatedConcept": "Generated 15-character cartoon concept sheet on 2026-12-29; production character art represented by lightweight SVG placeholders pending individual approved exports.",
+  "characters": [
+    {
+      "id": "slime",
+      "source": "/assets/characters/slime.svg",
+      "targetPng": "/assets/characters/slime.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#48D9B0"
+    },
+    {
+      "id": "gecko",
+      "source": "/assets/characters/gecko.svg",
+      "targetPng": "/assets/characters/gecko.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#35A7FF"
+    },
+    {
+      "id": "mantis",
+      "source": "/assets/characters/mantis.svg",
+      "targetPng": "/assets/characters/mantis.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#FFA43A"
+    },
+    {
+      "id": "beetle",
+      "source": "/assets/characters/beetle.svg",
+      "targetPng": "/assets/characters/beetle.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#F3A52D"
+    },
+    {
+      "id": "moth",
+      "source": "/assets/characters/moth.svg",
+      "targetPng": "/assets/characters/moth.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#8C6BEA"
+    },
+    {
+      "id": "rat",
+      "source": "/assets/characters/rat.svg",
+      "targetPng": "/assets/characters/rat.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#D96C45"
+    },
+    {
+      "id": "spore",
+      "source": "/assets/characters/spore.svg",
+      "targetPng": "/assets/characters/spore.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#65C98B"
+    },
+    {
+      "id": "hound",
+      "source": "/assets/characters/hound.svg",
+      "targetPng": "/assets/characters/hound.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#E5A05A"
+    },
+    {
+      "id": "brute",
+      "source": "/assets/characters/brute.svg",
+      "targetPng": "/assets/characters/brute.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#FF6D5E"
+    },
+    {
+      "id": "medic",
+      "source": "/assets/characters/medic.svg",
+      "targetPng": "/assets/characters/medic.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#62D9C2"
+    },
+    {
+      "id": "wisp",
+      "source": "/assets/characters/wisp.svg",
+      "targetPng": "/assets/characters/wisp.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#FFD44D"
+    },
+    {
+      "id": "crawler",
+      "source": "/assets/characters/crawler.svg",
+      "targetPng": "/assets/characters/crawler.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#5BC3E8"
+    },
+    {
+      "id": "golem",
+      "source": "/assets/characters/golem.svg",
+      "targetPng": "/assets/characters/golem.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#B8A0E8"
+    },
+    {
+      "id": "leech",
+      "source": "/assets/characters/leech.svg",
+      "targetPng": "/assets/characters/leech.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#9B70D0"
+    },
+    {
+      "id": "stalker",
+      "source": "/assets/characters/stalker.svg",
+      "targetPng": "/assets/characters/stalker.png",
+      "format": "svg-placeholder",
+      "fallbackColor": "#E7A64B"
+    }
+  ]
+}
