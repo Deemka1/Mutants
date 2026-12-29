@@ -68,6 +68,14 @@ jobs:
         env:
           VITE_USE_SERVER: 'false'
         run: npm run e2e
+      - name: Upload visual acceptance screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tz6-screen-captures
+          path: artifacts/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 30
       - name: Setup Supabase CLI
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_DB_PASSWORD != '' && env.SUPABASE_PROJECT_REF != '' }}
         uses: supabase/setup-cli@v3

@@ -6,6 +6,7 @@ export class BridgeAdapter implements PlatformAdapter {
  private pauseHandler:((paused:boolean)=>void)|null=null;
  private get bridge(){return window.bridge;}
  setPauseHandler(handler:(paused:boolean)=>void){this.pauseHandler=handler;}
+ haptic(kind:'light'|'medium'|'heavy'){if(typeof navigator!=='undefined'&&'vibrate' in navigator)navigator.vibrate(kind==='light'?12:kind==='medium'?24:42);}
  async init(){if(!this.bridge){console.warn('Playgama Bridge unavailable; running browser fallback adapter.');return;}await this.bridge.initialize();this.bridge.platform?.on?.(this.bridge.EVENT_NAME.PAUSE_STATE_CHANGED,(paused:boolean)=>this.pauseHandler?.(paused));}
  getLanguage(){return String(this.bridge?.platform?.language??navigator.language??'ru').toLowerCase().startsWith('ru')?'ru':'en';}
  gameReady(){this.bridge?.setGameLoadingProgress?.(100);this.bridge?.platform?.sendMessage?.('game_ready');}
