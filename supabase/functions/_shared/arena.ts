@@ -1,7 +1,7 @@
 
 import arena from "../../../data/arena.json" with {type:"json"};
 import shop from "../../../data/arena_shop.json" with {type:"json"};
-import {createInitialState,simulateBattle,speciesData,type GameState,type Mutant,type Position} from "../../../packages/core/src/index.ts";
+import {createInitialState,simulateBattle,speciesData,arenaBattleReward,type GameState,type Mutant,type Position} from "../../../packages/core/src/index.ts";
 const league=(n:number)=>[...arena.leagues].reverse().find(x=>n>=x.min)?.id??"scrap";
 const power=(team:any[])=>Math.max(1,Math.round(team.reduce((v,x)=>{const m=x.mutant as Mutant,d=speciesData(m.speciesId),r=({Common:1,Uncommon:1.12,Rare:1.28,Epic:1.48,Legendary:1.72,Mythic:2} as any)[m.rarity]??1;return v+((d?.baseHp??40)*.45+(d?.baseAttack??10)*2.1+m.level*4)*r+m.talents.length*5},0)));
 const id=()=>crypto.randomUUID();
@@ -12,6 +12,7 @@ function teamOf(s:GameState){const ids=s.squad.filter(Boolean) as string[];if(id
 async function reserve(admin:any,uid:string,rid:string,cmd:string){const q=await admin.from("operations").select("status,result").eq("user_id",uid).eq("client_request_id",rid).maybeSingle();if(q.error)throw q.error;if(q.data?.status==="completed")return q.data.result;if(q.data?.status==="processing")throw Error("request_in_progress");const ins=await admin.from("operations").insert({user_id:uid,client_request_id:rid,command:cmd,status:"processing"});if(ins.error){const q2=await admin.from("operations").select("status,result").eq("user_id",uid).eq("client_request_id",rid).maybeSingle();if(q2.data?.status==="completed")return q2.data.result;throw Error("request_in_progress");}return null;}
 async function finish(admin:any,uid:string,rid:string,response:any){const {error}=await admin.from("operations").update({status:"completed",result:response,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("client_request_id",rid).eq("status","processing");if(error)throw error;}
 export async function handleArenaCommand(cmd:string,admin:any,uid:string,body:Record<string,unknown>){
+ if(cmd==="cmd-arena-state"){const state=await load(admin,uid),season=await activeSeason(admin),a=await getArena(admin,uid,season.id);const d=await admin.from("arena_defense").select("team,power,updated_at").eq("user_id",uid).maybeSingle();if(d.error)throw d.error;return {state,result:{arena_state:a,defense:d.data,season}};}
  const rid=String(body.client_request_id??"");if(rid.length<8||rid.length>128)throw Error("invalid_client_request_id");
  const replay=await reserve(admin,uid,rid,cmd);if(replay)return replay;
  try{
@@ -27,12 +28,12 @@ export async function handleArenaCommand(cmd:string,admin:any,uid:string,body:Re
   }else if(cmd==="cmd-arena-battle"){
    const mid=String(body.match_id??"");const q=await admin.from("arena_matches").select("*").eq("id",mid).eq("attacker",uid).eq("status","pending").maybeSingle();if(q.error)throw q.error;if(!q.data)throw Error("arena_match_not_found");if(q.data.season_id!==season.id)throw Error("arena_match_season_expired");
    const claim=await admin.from("arena_matches").update({status:"resolving"}).eq("id",mid).eq("attacker",uid).eq("status","pending").select("id").maybeSingle();if(claim.error)throw claim.error;if(!claim.data)throw Error("arena_match_not_found");const attackers=teamOf(state),defenders=q.data.result?.team;if(!Array.isArray(defenders)||defenders.length!==3)throw Error("arena_defense_snapshot_missing");
-   const battle=simulateBattle(attackers,"boss",q.data.seed,undefined,defenders),won=Boolean(battle.won),td=won?arena.trophies.win:-arena.trophies.loss,kd=won?arena.rewards.win.tokens:arena.rewards.loss.tokens;
+   const battle=simulateBattle(attackers,"boss",q.data.seed,undefined,defenders),won=Boolean(battle.won),reward=arenaBattleReward(won),td=reward.trophiesDelta,kd=reward.tokensDelta;
    const trophies=Math.max(0,a.trophies+td),tokens=a.tokens+kd;a={...a,trophies,league:league(trophies),tokens,wins:a.wins+(won?1:0),losses:a.losses+(won?0:1),updated_at:new Date().toISOString()};
    const powerNow=power(attackers);const us=await admin.from("arena_state").upsert(a,{onConflict:"user_id"});if(us.error)throw us.error;
    const lb=await admin.from("arena_leaderboard").upsert({user_id:uid,season_id:season.id,trophies,wins:a.wins,power:powerNow,updated_at:new Date().toISOString()},{onConflict:"user_id,season_id"});if(lb.error)throw lb.error;
-   if(won)state.essence+=arena.rewards.win.essence;const sync=await admin.rpc("sync_game_state",{p_user_id:uid,p_state:state});if(sync.error)throw sync.error;
-   const final={won,turns:battle.turns,log:battle.log,loot:{items:[],essence:won?arena.rewards.win.essence:0},trophies_delta:td,tokens_delta:kd,arena_state:a,defender_snapshot:defenders};
+   if(won)state.essence+=reward.essence;const sync=await admin.rpc("sync_game_state",{p_user_id:uid,p_state:state});if(sync.error)throw sync.error;
+   const final={won,turns:battle.turns,log:battle.log,loot:{items:[],essence:reward.essence},trophies_delta:td,tokens_delta:kd,arena_state:a,defender_snapshot:defenders};
    const upd=await admin.from("arena_matches").update({log:battle.log,result:final,trophies_delta:td,tokens_delta:kd,status:"completed"}).eq("id",mid).eq("status","resolving");if(upd.error)throw upd.error;result={battle:final,arena_state:a,match_id:mid};
   }else if(cmd==="cmd-arena-shop"){
    const p=shop.find(x=>x.id===String(body.product_id??""));if(!p)throw Error("arena_shop_product_unknown");const existingReward=p.reward as any;if(existingReward.type==="cosmetic"&&((state as any).cosmetics??[]).includes(existingReward.id))throw Error("arena_cosmetic_owned");if(a.tokens<p.cost)throw Error("arena_tokens_insufficient");a={...a,tokens:a.tokens-p.cost,updated_at:new Date().toISOString()};

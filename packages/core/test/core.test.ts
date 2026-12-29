@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {SeededRng,createItem,mergeItems,storeLoot,withdrawBufferItem,rollLoot,createMutant,mergeMutants,disassemble,runLab,simulateBattle,addBattleXp,createInitialState,MUTANT_ROSTER,TALENTS,buildBattlePlayback} from '../src/index';
+import {SeededRng,createItem,mergeItems,storeLoot,withdrawBufferItem,rollLoot,createMutant,mergeMutants,disassemble,runLab,simulateBattle,addBattleXp,createInitialState,MUTANT_ROSTER,TALENTS,buildBattlePlayback,arenaBattleReward} from '../src/index';
 
 describe('deterministic RNG',()=>{it('repeats sequence for same seed',()=>{const a=new SeededRng('seed'),b=new SeededRng('seed');expect([a.next(),a.next(),a.next()]).toEqual([b.next(),b.next(),b.next()]);});});
 describe('merge field',()=>{it('merges two matching items 2-to-1',()=>{const f=[createItem('scrap',1,'a'),createItem('scrap',1,'b'),null,null,null,null,null,null,null];const r=mergeItems(f,0,1);expect(r.created?.level).toBe(2);expect(r.field.filter(Boolean)).toHaveLength(1);});it('converts max chain item to DNA jar',()=>{const f=[createItem('bio',4,'a'),createItem('bio',4,'b'),null,null,null,null,null,null,null];const r=mergeItems(f,0,1);expect(r.dnaJars).toBe(1);expect(r.created).toBeNull();expect(()=>mergeItems([createItem('bio',5,'c'),createItem('bio',5,'d'),null,null,null,null,null,null,null],0,1)).toThrow();});});
@@ -30,5 +30,18 @@ describe('arena combat and playback invariants',()=>{
   const a=[0,1,2].map((_,i)=>({mutant:createMutant(`attacker-${i}`),position:(['front','middle','back'] as const)[i]!}));
   const d=[0,1,2].map((_,i)=>({mutant:createMutant(`defender-${i}`),position:(['front','middle','back'] as const)[i]!}));
   expect(simulateBattle(a,'boss','arena-fixed-seed',undefined,d)).toEqual(simulateBattle(a,'boss','arena-fixed-seed',undefined,d));
+ });
+});
+
+describe('arena rewards',()=>{
+ it('uses separate win and loss trophy/token rewards',()=>{
+  expect(arenaBattleReward(true)).toEqual({trophiesDelta:20,tokensDelta:12,essence:3});
+  expect(arenaBattleReward(false)).toEqual({trophiesDelta:-5,tokensDelta:3,essence:0});
+ });
+ it('deterministically supports both arena combat outcomes',()=>{
+  const strong=[0,1,2].map((_,i)=>({mutant:{...createMutant('strong-'+i),speciesId:'golem',level:30},position:(['front','middle','back'] as const)[i]!}));
+  const weak=[0,1,2].map((_,i)=>({mutant:{...createMutant('weak-'+i),speciesId:'rat',level:1},position:(['front','middle','back'] as const)[i]!}));
+  expect(simulateBattle(strong,'boss','arena-win-seed',undefined,weak).won).toBe(true);
+  expect(simulateBattle(weak,'boss','arena-loss-seed',undefined,strong).won).toBe(false);
  });
 });

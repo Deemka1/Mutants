@@ -28,6 +28,7 @@ try{
  for(const p of [weak,strong]){const r=ok(await call(p,'cmd-arena-set-defense'),'set defense');assert.equal(r.result.defense.team.length,3);}
  const trophies=90000;
  for(const p of [weak,strong]){const q=await admin.from('arena_state').update({trophies,season_id:sid}).eq('user_id',p.uid);assert.ifError(q.error);}
+ const loaded=ok(await call(weak,'cmd-arena-state'),'arena state hydration');assert.equal(loaded.result.arena_state.trophies,90000);assert.ok(loaded.result.defense);
  // Equal calculated power and trophies force the live opponent into the search window.
  let preview=ok(await call(weak,'cmd-arena-matchmake'),'live matchmake').result.match;
  assert.equal(preview.preview.is_bot,false,'A compatible live defense must be preferred to bots');
