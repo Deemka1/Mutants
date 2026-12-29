@@ -52,7 +52,7 @@
       "attackMultiplier": 1.25
     },
     "ability": {
-      "id": "toxic_wave",
+      "id": "toxic_pulse",
       "everyTurns": 3,
       "power": 1.2
     }
