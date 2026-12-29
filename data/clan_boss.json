@@ -30,17 +30,17 @@
       {
         "phase": 1,
         "essence": 20,
-        "contributionTokens": 5
+        "geneFragments": 2
       },
       {
         "phase": 2,
         "essence": 35,
-        "contributionTokens": 10
+        "geneFragments": 4
       },
       {
         "phase": 3,
         "essence": 60,
-        "contributionTokens": 20
+        "geneFragments": 8
       }
     ],
     "killChest": {
