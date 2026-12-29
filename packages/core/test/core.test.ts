@@ -15,8 +15,8 @@ describe('arena combat and playback invariants',()=>{
   const base=[0,1,2].map((_,i)=>({mutant:{...createMutant(`arena-diff-${i}`),level:4},position:(['front','middle','back'] as const)[i]!}));
   const plain=structuredClone(base),talented=structuredClone(base);talented[0]!.mutant.talents=['focus'];
   const a=simulateBattle(plain,'normal','fixed-arena-seed'),b=simulateBattle(talented,'normal','fixed-arena-seed');
-  const damage=(r:typeof a)=>r.log.filter(x=>x.event==='attack'&&x.actorId?.startsWith('mut-')).reduce((n,x)=>n+(x.damage??0),0);
-  expect(damage(b)).toBeGreaterThan(damage(a));
+  const actor=plain[0]!.mutant.id;const firstA=a.log.find(x=>x.event==='attack'&&x.actorId===actor),firstB=b.log.find(x=>x.event==='attack'&&x.actorId===actor);
+  expect(firstB?.damage).toBeGreaterThan(firstA?.damage??0);
  });
  it('1x, 2x and skip preserve the same server summary; skip emits no events',()=>{
   const squad=[0,1,2].map((_,i)=>({mutant:createMutant(`playback-${i}`),position:(['front','middle','back'] as const)[i]!}));

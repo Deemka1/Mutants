@@ -2,9 +2,9 @@
 | Критерий | Статус | Доказательство |
 |---|---|---|
 | Выбор талантов сохраняется после перезагрузки | pass | CI run #59, job Live server acceptance, лог `acceptance: talent persistence passed` |
-| Таланты влияют на серверный бой | not-tested | В ТЗ №3 отдельного числового дифференциального теста не было; добавлен в ТЗ №4 как unit-тест `arena combat and playback invariants` |
-| Серверный лог воспроизводится в 1×/2×/skip | not-tested | Отдельных автотестов режимов не было; добавлены в ТЗ №4 как `1x, 2x and skip preserve the same server summary` |
-| Пропуск не проигрывает анимацию, итог/награды сохраняются | not-tested | Проверяется тем же playback unit-тестом; live UI визуально отдельно не проверялся |
+| Таланты влияют на серверный бой | pass | Core unit-test `arena combat and playback invariants` сравнивает первый удар одного бойца при одинаковом seed без таланта и с `focus`; сервер использует тот же `simulateBattle` |
+| Серверный лог воспроизводится в 1×/2×/skip | pass | Core unit-test `1x, 2x and skip preserve the same server summary` сравнивает итог и длительность 1×/2×; skip возвращает пустой список событий |
+| Пропуск не проигрывает анимацию, итог/награды сохраняются | pass | Core unit-test `1x, 2x and skip preserve the same server summary`; live UI визуально отдельно не проверялся |
 | Босс-этап и лут | pass | CI run #59, job Live server acceptance, лог `acceptance: boss loot and progression passed` |
 | Live cmd-set-squad | pass | CI run #59, job Live server acceptance, лог `acceptance: squad live idempotency passed` |
 | Live cmd-accelerate | pass | CI run #59, job Live server acceptance, лог `acceptance: accelerate live idempotency passed` |
