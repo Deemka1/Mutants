@@ -1,6 +1,6 @@
-import assert from 'node:assert/strict';import {createClient} from '@supabase/supabase-js';
+import assert from 'node:assert/strict';import {createClient} from '@supabase/supabase-js';import ws from 'ws';
 const url=process.env.VITE_SUPABASE_URL,anon=process.env.VITE_SUPABASE_ANON_KEY,service=process.env.SUPABASE_SERVICE_ROLE_KEY;assert.ok(url&&anon&&service);
-const client=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false}}),admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+const client=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},realtime:{transport:ws}}),admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false},realtime:{transport:ws}});
 const {data:auth,error:authError}=await client.auth.signInAnonymously();assert.ifError(authError);const userId=auth.user?.id;assert.ok(userId);
 const uid=()=>crypto.randomUUID();async function call(name,body={}){const {data,error}=await client.functions.invoke(name,{body:{...body,client_request_id:uid()}});if(!error)return data;let detail={};try{detail=await error.context?.clone?.().json?.()??{};}catch{}return {__error:true,detail};}
 try{const initial=await call('cmd-state');assert.ok(initial.state);const injected=['Legendary','Mythic'].map(rarity=>({id:'acceptance-'+rarity.toLowerCase()+'-'+uid(),speciesId:'gecko',name:'Acceptance specimen',class:'Warrior',rarity,level:10,xp:0,genes:[null,null,null],talents:[],locked:false}));

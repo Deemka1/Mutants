@@ -8,7 +8,7 @@ assert.ok(url && key, 'Supabase URL and publishable anon key are required');
 const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: ws } });
 const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 assert.ok(adminKey, 'Ephemeral service-role key is required for isolated acceptance setup and cleanup');
-const admin = createClient(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const admin = createClient(url, adminKey, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: ws } });
 const uid = () => crypto.randomUUID();
 
 const { data: auth, error: authError } = await client.auth.signInAnonymously();
@@ -172,7 +172,7 @@ assert.equal(finalState.essence, purchase.state.essence, 'Shop balance must pers
 console.log(JSON.stringify({
   ok: true,
   user_id: auth.user.id,
-  checks: ['anonymous-auth','state-reload','buy-idempotency','forged-user-rejected','unknown-mutant-rejected','server-battle','leaderboard','merge','buffer-store-withdraw','dna-lab','quest-one-time-reward','quest-claim-persisted','locked-mutant-protection','disassembly-essence','shop-deduct-and-grant'],
+  checks: ['anonymous-auth','state-reload','buy-idempotency','forged-user-rejected','unknown-mutant-rejected','server-battle','leaderboard','merge','buffer-store-withdraw','dna-lab','talent-selection-persistence','squad-live-idempotency','accelerate-live-idempotency','boss-stage-loot-progression','quest-one-time-reward','quest-claim-persisted','locked-mutant-protection','disassembly-essence','shop-deduct-and-grant'],
   quest_reward: { essence: 100, boosters: 1 }
 }, null, 2));
 } finally {
