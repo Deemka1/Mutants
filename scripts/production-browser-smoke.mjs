@@ -10,7 +10,7 @@ try {
   page.on('pageerror', error => errors.push('pageerror: '+error.message));
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
-  await page.route('https://bridge.playgama.com/**', route => route.abort());
+  await page.route('https://bridge.playgama.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.bridge = undefined;' }));
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const canvas = page.locator('#game canvas').first();
   try { await canvas.waitFor({ timeout: 30000 }); } catch (error) { const rootText = await page.locator('#game').innerText().catch(() => ''); throw new Error('Phaser canvas did not appear; root=' + JSON.stringify(rootText) + '; browserErrors=' + JSON.stringify(errors) + '; cause=' + error.message); }
