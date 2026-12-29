@@ -77,7 +77,11 @@ try{
  ok(await call(member,'cmd-clan-leave'),'leave clan');
  console.log('social acceptance: clans, roles, contribution, shared boss HP/limit/claim, bourse, one-use PvE borrow, owner reward and arena rejection passed');
 }finally{
- for(const clanId of clans){const d=await admin.from('clans').delete().eq('id',clanId);if(d.error)throw new Error('Clan cleanup failed: '+d.error.message);}
- for(const p of guests){const {error}=await admin.auth.admin.deleteUser(p.uid);if(error)throw new Error('Throwaway account cleanup failed for '+p.label+': '+error.message);const q=await admin.from('profiles').select('id').eq('id',p.uid).maybeSingle();assert.ifError(q.error);assert.equal(q.data,null);}
+ const guestIds=guests.map(p=>p.uid);
+ if(guestIds.length){const orphanClans=await admin.from('clans').delete().in('leader_id',guestIds);if(orphanClans.error)throw new Error('Orphan clan cleanup failed: '+JSON.stringify(orphanClans.error));}
+ for(const clanId of clans){const d=await admin.from('clans').delete().eq('id',clanId);if(d.error)throw new Error('Clan cleanup failed: '+JSON.stringify(d.error));}
+ const cleanupErrors=[];
+ for(const p of guests){const {error}=await admin.auth.admin.deleteUser(p.uid);if(error)cleanupErrors.push({id:p.uid,label:p.label,error:JSON.stringify(error)});const q=await admin.from('profiles').select('id').eq('id',p.uid).maybeSingle();if(q.error||q.data)cleanupErrors.push({id:p.uid,label:p.label,profileRemaining:!!q.data,queryError:q.error?.message});}
+ if(cleanupErrors.length)throw new Error('Throwaway cleanup failed: '+JSON.stringify(cleanupErrors));
  console.log('social acceptance: throwaway account cleanup passed');
 }
