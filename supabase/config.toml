@@ -29,3 +29,63 @@ verify_jwt = true
 
 [functions.cmd-set-talent]
 verify_jwt = true
+
+[functions.cmd-clan-inbox]
+verify_jwt = true
+
+[functions.cmd-clan-create]
+verify_jwt = true
+
+[functions.cmd-clan-join]
+verify_jwt = true
+
+[functions.cmd-clan-leave]
+verify_jwt = true
+
+[functions.cmd-clan-invite]
+verify_jwt = true
+
+[functions.cmd-clan-respond]
+verify_jwt = true
+
+[functions.cmd-clan-kick]
+verify_jwt = true
+
+[functions.cmd-clan-promote]
+verify_jwt = true
+
+[functions.cmd-clan-state]
+verify_jwt = true
+
+[functions.cmd-clan-contribute]
+verify_jwt = true
+
+[functions.cmd-clan-leaderboard]
+verify_jwt = true
+
+[functions.cmd-clan-boss-state]
+verify_jwt = true
+
+[functions.cmd-clan-boss-attack]
+verify_jwt = true
+
+[functions.cmd-clan-boss-claim]
+verify_jwt = true
+
+[functions.cmd-bourse-list]
+verify_jwt = true
+
+[functions.cmd-bourse-unlist]
+verify_jwt = true
+
+[functions.cmd-bourse-state]
+verify_jwt = true
+
+[functions.cmd-bourse-rent]
+verify_jwt = true
+
+[functions.cmd-clan-borrow-request]
+verify_jwt = true
+
+[functions.cmd-clan-borrow-approve]
+verify_jwt = true

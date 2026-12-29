@@ -90,7 +90,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
     if(units.length===2&&next.mutants.length<3)units.push({mutant:{id:"tutorial-helper",speciesId:"medic",name:"Tutorial Drone",class:"Support",rarity:"Common",level:1,xp:0,genes:[null,null,null],talents:["healer"]},position:"middle"});
     if(units.length!==3||new Set(units.map(x=>x.mutant.id)).size!==3)throw new Error("invalid_squad");
     const seed=crypto.randomUUID(),bossConfig=boss?{name:boss.name.ru,hpMultiplier:boss.stats.hpMultiplier*stageConfig.hpMultiplier,attackMultiplier:boss.stats.attackMultiplier*stageConfig.attackMultiplier,ability:boss.ability}:undefined;
-    const borrowed=body.borrowed_mutant as Mutant|undefined;const borrowSlot=Number(body.borrow_slot??2);if(borrowed){if(!Number.isInteger(borrowSlot)||borrowSlot<0||borrowSlot>2)throw new Error("invalid_borrow_slot");units[borrowSlot]={mutant:borrowed,position:next.positions[borrowSlot]};}
+    const borrowed=body.borrowed_mutant as Mutant|undefined;const borrowSlot=Number(body.borrow_slot??2);if(borrowed){if(!Number.isInteger(borrowSlot)||borrowSlot<0||borrowSlot>2)throw new Error("invalid_borrow_slot");if(next.squad.includes(borrowed.id))throw new Error("borrow_duplicate_mutant");units[borrowSlot]={mutant:borrowed,position:next.positions[borrowSlot]};}
     const battle=simulateBattle(units,mode==="boss"?"boss":enemy as EnemyType,seed,bossConfig);
     if(battle.won){next.battleWins++;if(boss){battle.loot=rollBossLoot(boss,bossStage,seed);next.bossProgress={...(next.bossProgress??{}),[boss.id]:bossStage};}
       const drops=[...battle.loot.items];if(next.battleWins===1&&!boss)drops.push(createItem("scrap",4,"first-contract-reward"));
