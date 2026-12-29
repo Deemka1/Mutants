@@ -1,3 +1,4 @@
+alter table public.borrow_grants add column if not exists clan_id uuid references public.clans(id) on delete set null;
 -- Atomically consume a one-battle borrow grant with the PvE game operation.
 create or replace function public.commit_game_operation_with_borrow(
  p_user_id uuid,p_client_request_id text,p_state jsonb,p_result jsonb,p_borrow_grant_id uuid
