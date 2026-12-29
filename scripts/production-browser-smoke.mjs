@@ -7,7 +7,8 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
   const errors = [];
-  page.on('pageerror', error => errors.push('pageerror: '+error.message));\n  page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
+  page.on('pageerror', error => errors.push('pageerror: '+error.message));
+  page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.abort());
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 45000 });
