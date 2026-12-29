@@ -8,7 +8,7 @@ const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,
 const env=(k:string)=>{const v=Deno.env.get(k);if(!v)throw Error("missing_"+k.toLowerCase());return v;};
 const makeAdmin=()=>createClient(env("SUPABASE_URL"),env("SUPABASE_SERVICE_ROLE_KEY"),{auth:{persistSession:false,autoRefreshToken:false}});
 const id=()=>crypto.randomUUID();
-const fail=(e:any)=>{if(e)throw e;};
+const fail=(e:any)=>{if(e)throw new Error(typeof e.message==="string"?e.message:String(e));};
 async function auth(req:Request){const token=(req.headers.get("Authorization")??"").replace(/^Bearer\s+/i,"");if(!token)throw Error("unauthorized");const client=createClient(env("SUPABASE_URL"),env("SUPABASE_ANON_KEY"),{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+token}}});const {data,error}=await client.auth.getUser(token);if(error||!data.user)throw Error("unauthorized");return data.user.id;}
 async function profile(db:any,uid:string):Promise<GameState>{const {data,error}=await db.from("profiles").select("state").eq("id",uid).single();fail(error);if(!data?.state)throw Error("profile_missing");return data.state as GameState;}
 async function saveProfile(db:any,uid:string,s:GameState){const {error}=await db.rpc("sync_game_state",{p_user_id:uid,p_state:s});fail(error);}
