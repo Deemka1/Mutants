@@ -11,9 +11,9 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '
 let page;
 try {
   page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
-  const errors = []; const scriptResponses = [];
+  const errors = []; const scriptResponses = []; const arenaResponses = [];
   page.on('pageerror', error => errors.push('pageerror: '+error.message));
-  page.on('response', response => { if (response.request().resourceType() === 'script') scriptResponses.push({url:response.url(),status:response.status(),contentType:response.headers()['content-type']??''}); });
+  page.on('response', response => { if (response.request().resourceType() === 'script') scriptResponses.push({url:response.url(),status:response.status(),contentType:response.headers()['content-type']??''}); if(response.url().includes('/functions/v1/cmd-arena-state'))arenaResponses.push(response.status()); });
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.bridge = undefined;' }));
@@ -29,8 +29,11 @@ try {
   await page.waitForTimeout(150);
   await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
   await page.waitForTimeout(150);
+  await page.mouse.click(bounds.x + bounds.width * (414/480), bounds.y + bounds.height * (151/900));
+  await page.waitForResponse(response => response.url().includes('/functions/v1/cmd-arena-state'), { timeout: 10000 });
+  assert.ok(arenaResponses.includes(200), 'Arena screen must hydrate its server state');
   assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
-  console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas and RU/EN toggle.');
+  console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas, RU/EN toggle and arena state hydration.');
 } finally {
   try {
     const userId = page ? await page.evaluate(() => { const key = Object.keys(localStorage).find(k => k.endsWith('-auth-token')); if (!key) return null; try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value?.user?.id ?? value?.currentSession?.user?.id ?? null; } catch { return null; } }).catch(() => null) : null;

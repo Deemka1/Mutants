@@ -42,18 +42,21 @@ try{
  assert.deepEqual(match.result.battle.defender_snapshot,savedSnapshot,'Battle must use the saved defense snapshot');
  const b=match.result.battle;assert.equal(b.tokens_delta,b.won?12:3);assert.equal(b.trophies_delta,b.won?20:-5);
  const matchRow=await admin.from('arena_matches').select('status,log,result').eq('id',preview.id).single();assert.ifError(matchRow.error);assert.equal(matchRow.data.status,'completed');assert.deepEqual(matchRow.data.log,b.log);
+ const arenaAfter=await admin.from('arena_state').select('trophies,tokens,wins,losses').eq('user_id',weak.uid).single();assert.ifError(arenaAfter.error);assert.equal(arenaAfter.data.trophies,90000+b.trophies_delta);assert.equal(arenaAfter.data.tokens,b.tokens_delta);
+ const leaderboard=await admin.from('arena_leaderboard').select('trophies,wins').eq('user_id',weak.uid).eq('season_id',sid).single();assert.ifError(leaderboard.error);assert.equal(leaderboard.data.trophies,arenaAfter.data.trophies);assert.equal(leaderboard.data.wins,arenaAfter.data.wins);
  console.log('arena acceptance: live match, defense snapshot and result/trophy/token update passed');
  // Bot fallback is deliberately tested at a trophy count outside any live player's window.
  const far=await admin.from('arena_state').update({trophies:600}).eq('user_id',weak.uid);assert.ifError(far.error);
  const botMatch=ok(await call(weak,'cmd-arena-matchmake'),'bot fallback').result.match;
  assert.equal(botMatch.preview.is_bot,true);assert.ok(botMatch.preview.bot_id);assert.equal(botMatch.preview.team.length,3);
- console.log('arena acceptance: low-league bot fallback passed');
+ const botBattle=ok(await call(weak,'cmd-arena-battle',{match_id:botMatch.id}),'bot battle');assert.equal(botBattle.result.battle.defender_snapshot.length,3);assert.ok(botBattle.result.battle.log.length>0);
+ console.log('arena acceptance: low-league bot fallback and server battle passed');
  // Shop purchase debits arena tokens and grants the configured DNA reward.
  const tokens=await admin.from('arena_state').update({tokens:200}).eq('user_id',weak.uid);assert.ifError(tokens.error);
  const before=await admin.from('profiles').select('state').eq('id',weak.uid).single();assert.ifError(before.error);
- const dnaBefore=before.data.state.dnaJars;
+ const dnaBefore=before.data.state.highTierDna??0;
  const purchase=ok(await call(weak,'cmd-arena-shop',{product_id:'high_dna'}),'arena shop');
- assert.equal(purchase.result.purchase.reward.type,'dna');assert.equal(purchase.state.dnaJars,dnaBefore+1);assert.equal(purchase.result.arena_state.tokens,110);
+ assert.equal(purchase.result.purchase.reward.type,'highTierDna');assert.equal(purchase.state.highTierDna,dnaBefore+1);assert.equal(purchase.result.arena_state.tokens,110);
  console.log('arena acceptance: token shop debit and DNA reward passed');
  // Borrowed units are explicitly rejected for arena defense.
  const borrowed=structuredClone(purchase.state);borrowed.mutants[0].borrowed=true;
@@ -68,6 +71,10 @@ try{
  const repeated=await call(weak,'cmd-season-claim');assert.ok(repeated.error);assert.equal(repeated.detail.error,'season_already_claimed');
  const deleteSeason=await admin.from('seasons').delete().eq('id',fixtureSeason);assert.ifError(deleteSeason.error);
  console.log('arena acceptance: one-time season claim passed');
+ const activeBefore=await admin.from('seasons').select('id,ends_at,status').eq('active',true).single();assert.ifError(activeBefore.error);
+ const rollover=await admin.rpc('test_arena_season_rollover');assert.ifError(rollover.error);assert.equal(rollover.data.tested,true);assert.equal(rollover.data.rolled_over,true);assert.equal(rollover.data.rolled_back,true);
+ const activeAfter=await admin.from('seasons').select('id,ends_at,status').eq('active',true).single();assert.ifError(activeAfter.error);assert.deepEqual(activeAfter.data,activeBefore.data);
+ console.log('arena acceptance: season rollover logic passed in rollback-isolated transaction');
 }finally{
  if(fixtureSeasonId){const cleanupSeason=await admin.from('seasons').delete().eq('id',fixtureSeasonId);if(cleanupSeason.error)throw new Error('Failed to remove arena acceptance season fixture: '+cleanupSeason.error.message);}
  for(const p of guests){const {error}=await admin.auth.admin.deleteUser(p.uid);if(error)throw new Error('Failed to clean arena acceptance user '+p.uid+': '+error.message);const check=await admin.from('profiles').select('id').eq('id',p.uid).maybeSingle();assert.ifError(check.error);assert.equal(check.data,null);}
