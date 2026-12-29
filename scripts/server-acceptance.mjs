@@ -120,10 +120,10 @@ state = lab.state;
 assert.ok(state.mutants.length >= 3, 'Lab mutant must persist in the collection');
 const talentOwner=state.mutants.find(m=>m.rarity==='Common'&&m.level>=1);assert.ok(talentOwner,'Eligible common mutant required');
 const talentResponse=ok(await call('cmd-set-talent',{mutant_id:talentOwner.id,talents:['regeneration']}),'server talent selection');
-assert.deepEqual(talentResponse.result.talents,['regeneration']);state=ok(await call('cmd-state'),'talent reload').state;
-assert.ok(state.mutants.find(m=>m.id===talentOwner.id)?.talents.includes('regeneration'),'Talent must persist');
+assert.deepEqual(talentResponse.result.talents,['regeneration']); console.log('acceptance: server talent command passed');state=ok(await call('cmd-state'),'talent reload').state;
+assert.ok(state.mutants.find(m=>m.id===talentOwner.id)?.talents.includes('regeneration'),'Talent must persist'); console.log('acceptance: talent persistence passed');
 const squadId=uid(),squadResponse=ok(await call('cmd-set-squad',{squad:state.squad,positions:state.positions},squadId),'live squad update');
-assert.deepEqual(ok(await call('cmd-set-squad',{squad:state.squad,positions:state.positions},squadId),'squad replay'),squadResponse);
+assert.deepEqual(ok(await call('cmd-set-squad',{squad:state.squad,positions:state.positions},squadId),'squad replay'),squadResponse); console.log('acceptance: squad live idempotency passed');
 
 let completedBattle = false;
 for (let i = 0; i < 12; i++) {
@@ -143,7 +143,7 @@ rejected(await call('cmd-claim-quest', { quest_id: 'onboarding_complete' }), 400
 state = ok(await call('cmd-state'), 'state after quest claim').state;
 assert.ok(state.boosters >= 1 && state.essence >= 100, 'Quest reward must be applied to canonical state');
 const accelerateTarget=state.mutants[0],accelerateRequest=uid(),accelerated=ok(await call('cmd-accelerate',{mutant_id:accelerateTarget.id},accelerateRequest),'live accelerate');
-assert.ok(accelerated.result.spent>=1);assert.deepEqual(ok(await call('cmd-accelerate',{mutant_id:accelerateTarget.id},accelerateRequest),'accelerate replay'),accelerated);state=ok(await call('cmd-state'),'state after acceleration').state;
+assert.ok(accelerated.result.spent>=1);assert.deepEqual(ok(await call('cmd-accelerate',{mutant_id:accelerateTarget.id},accelerateRequest),'accelerate replay'),accelerated); console.log('acceptance: accelerate live idempotency passed');state=ok(await call('cmd-state'),'state after acceleration').state;
 const { data: claims, error: claimsError } = await client.from('quest_claims').select('quest_id,reward').eq('user_id', auth.user.id).eq('quest_id', 'onboarding_complete').maybeSingle();
 assert.ifError(claimsError);
 assert.deepEqual(claims?.reward, { essence: 100, boosters: 1 }, 'Quest reward must be stored in quest_claims');
@@ -151,7 +151,7 @@ assert.deepEqual(claims?.reward, { essence: 100, boosters: 1 }, 'Quest reward mu
 const bossId='marsh_brute';let bossBattle=null;
 for(let i=0;i<12;i++){const response=ok(await call('cmd-battle',{mode:'boss',boss_id:bossId,stage:1}),'live boss stage 1');bossBattle=response.result?.battle;if(bossBattle?.won)break;}
 assert.ok(bossBattle?.won,'Boss stage must be won');assert.ok(bossBattle.loot.essence>=18&&bossBattle.loot.essence<=24);assert.ok(bossBattle.loot.items.every(x=>x.level===3));
-const bossState=ok(await call('cmd-state'),'boss progression reload').state;assert.equal(bossState.bossProgress?.[bossId],1);
+const bossState=ok(await call('cmd-state'),'boss progression reload').state;assert.equal(bossState.bossProgress?.[bossId],1); console.log('acceptance: boss loot and progression passed');
 
 const target = state.mutants[0];
 ok(await call('cmd-lock-mutant', { mutant_id: target.id, locked: true }), 'lock mutant');
@@ -176,10 +176,10 @@ console.log(JSON.stringify({
   quest_reward: { essence: 100, boosters: 1 }
 }, null, 2));
 } finally {
-  await client.realtime.disconnect();
   const { error: cleanupError } = await admin.auth.admin.deleteUser(auth.user.id);
   if (cleanupError) throw new Error('Failed to delete live acceptance account ' + auth.user.id + ': ' + cleanupError.message);
   const { data: residue, error: residueError } = await admin.from('profiles').select('id').eq('id', auth.user.id).maybeSingle();
   assert.ifError(residueError);
   assert.equal(residue, null, 'Live acceptance account data must be deleted');
+  console.log('acceptance: throwaway account cleanup passed');
 }

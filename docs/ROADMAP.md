@@ -74,4 +74,5 @@
 - [x] Data-driven talent unlocks, server persistence and battle effects (`cmd-set-talent`).
 - [x] Server battle log events and client controls 1× / 2× / skip.
 - [x] Three data-defined bosses with two ordered stages and per-stage loot tables.
-- [ ] Production live acceptance must pass before release sign-off.
+- [x] Live server acceptance, talent persistence, squad/accelerate idempotency, boss loot and Legendary/Mythic protection with throwaway-account cleanup passed in CI.
+- [ ] Production browser smoke and final release sign-off.
