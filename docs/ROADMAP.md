@@ -67,3 +67,11 @@
 
 ## Критерий перехода от прототипа
 Игрок понимает, зачем объединять предметы, получает понятную цель в виде ДНК/мутанта, заинтересован собрать отряд и видит смысл вернуться после боя за следующей наградой. Прежде чем масштабировать контент, нужно проверить, что этот цикл действительно увлекает.
+
+
+## ТЗ №3
+
+- [x] Data-driven talent unlocks, server persistence and battle effects (`cmd-set-talent`).
+- [x] Server battle log events and client controls 1× / 2× / skip.
+- [x] Three data-defined bosses with two ordered stages and per-stage loot tables.
+- [ ] Production live acceptance must pass before release sign-off.

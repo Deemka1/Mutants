@@ -26,3 +26,6 @@ verify_jwt = true
 verify_jwt = true
 [functions.cmd-accelerate]
 verify_jwt = true
+
+[functions.cmd-set-talent]
+verify_jwt = true

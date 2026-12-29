@@ -87,13 +87,24 @@ jobs:
         shell: bash
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate; do
+          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate cmd-set-talent; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
           supabase db push --linked --yes
       - name: Live server acceptance
         if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
         run: node scripts/server-acceptance.mjs
+      - name: Fetch ephemeral service-role key for production protection acceptance
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' && env.SUPABASE_PROJECT_REF != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
+        shell: bash
+        run: |
+          key=$(curl --fail-with-body --silent --show-error --url "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/api-keys" --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" | jq -r '.[] | select(.name=="service_role") | .api_key')
+          test -n "$key" && test "$key" != "null"
+          echo "::add-mask::$key"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
+      - name: Production Legendary and Mythic protection acceptance
+        if: ${{ env.SUPABASE_SERVICE_ROLE_KEY != '' && env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_ANON_KEY != '' }}
+        run: node scripts/production-protection-acceptance.mjs
       - name: Ensure Cloudflare Pages project exists
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' && env.CF_PAGES_PROJECT != '' }}
         shell: bash

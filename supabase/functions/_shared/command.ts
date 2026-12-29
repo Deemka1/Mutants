@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   createInitialState, mergeItems, withdrawBufferItem, storeLoot, runLab,
-  simulateBattle, disassemble, buyShopItem, addBattleXp, accelerateLevel, createItem,
+  simulateBattle, disassemble, buyShopItem, addBattleXp, accelerateLevel, createItem, rollBossLoot, BOSSES, validateTalentSelection,
   type GameState, type Mutant, type EnemyType, type Position
 } from "../../../packages/core/src/index.ts";
 
@@ -81,27 +81,22 @@ async function execute(command: string, state: GameState, body: Record<string, u
     }
     result = { lab };
   } else if (command === "cmd-battle") {
-    const enemy = body.enemy;
-    if (!["normal", "elite", "boss"].includes(String(enemy))) throw new Error("invalid_enemy");
-    const units = next.squad.map((id, i) => ({ mutant: next.mutants.find(m => m.id === id), position: next.positions[i] as Position })).filter(x => x.mutant) as { mutant: Mutant; position: Position }[];
-    if (units.length === 2 && next.mutants.length < 3) units.push({ mutant: { id: "tutorial-helper", speciesId: "medic", name: "Tutorial Drone", class: "Support", rarity: "Common", level: 1, xp: 0, genes: [null,null,null], talents: ["healer"] }, position: "middle" });
-    if (units.length !== 3 || new Set(units.map(x => x.mutant.id)).size !== 3) throw new Error("invalid_squad");
-    const seed = crypto.randomUUID();
-    const battle = simulateBattle(units, enemy as EnemyType, seed);
-    if (battle.won) {
-      next.battleWins++;
-      const drops = [...battle.loot.items];
-      if (next.battleWins === 1) drops.push(createItem("scrap", 4, "first-contract-reward"));
-      const placed = storeLoot(next.field, next.buffer, drops);
-      next.field = placed.field; next.buffer = placed.buffer; next.essence += battle.loot.essence;
-      for (const id of next.squad) {
-        const mutant = next.mutants.find(m => m.id === id);
-        if (mutant) Object.assign(mutant, addBattleXp(mutant, enemy === "boss" ? 45 : enemy === "elite" ? 30 : 20));
-      }
-      next.questStep = Math.max(next.questStep, next.questStep >= 5 ? 6 : 2);
+    const mode=body.mode==="boss"?"boss":"standard",enemy=body.enemy??"normal";
+    let boss:any=null,bossStage=0,stageConfig:any=null;
+    if(mode==="boss"){boss=BOSSES.find(x=>x.id===String(body.boss_id??""));if(!boss)throw new Error("invalid_boss");bossStage=requireInt(body.stage,1,boss.stages.length,"boss_stage");if(bossStage!==(next.bossProgress?.[boss.id]??0)+1)throw new Error("boss_stage_locked");stageConfig=boss.stages.find(x=>x.stage===bossStage);}
+    else if(!["normal","elite"].includes(String(enemy)))throw new Error("invalid_enemy");
+    const units=next.squad.map((id,i)=>({mutant:next.mutants.find(m=>m.id===id),position:next.positions[i] as Position})).filter(x=>x.mutant) as {mutant:Mutant;position:Position}[];
+    if(units.length===2&&next.mutants.length<3)units.push({mutant:{id:"tutorial-helper",speciesId:"medic",name:"Tutorial Drone",class:"Support",rarity:"Common",level:1,xp:0,genes:[null,null,null],talents:["healer"]},position:"middle"});
+    if(units.length!==3||new Set(units.map(x=>x.mutant.id)).size!==3)throw new Error("invalid_squad");
+    const seed=crypto.randomUUID(),bossConfig=boss?{name:boss.name.ru,hpMultiplier:boss.stats.hpMultiplier*stageConfig.hpMultiplier,attackMultiplier:boss.stats.attackMultiplier*stageConfig.attackMultiplier,ability:boss.ability}:undefined;
+    const battle=simulateBattle(units,mode==="boss"?"boss":enemy as EnemyType,seed,bossConfig);
+    if(battle.won){next.battleWins++;if(boss){battle.loot=rollBossLoot(boss,bossStage,seed);next.bossProgress={...(next.bossProgress??{}),[boss.id]:bossStage};}
+      const drops=[...battle.loot.items];if(next.battleWins===1&&!boss)drops.push(createItem("scrap",4,"first-contract-reward"));
+      const placed=storeLoot(next.field,next.buffer,drops);next.field=placed.field;next.buffer=placed.buffer;next.essence+=battle.loot.essence;
+      for(const id of next.squad){const mutant=next.mutants.find(m=>m.id===id);if(mutant)Object.assign(mutant,addBattleXp(mutant,boss?60:enemy==="elite"?30:20));}
+      next.questStep=Math.max(next.questStep,next.questStep>=5?6:2);
     }
-    result = { battle, seed, enemy };
-    return { next, result };
+    result={battle,seed,enemy:mode==="boss"?"boss":enemy,mode,boss_id:boss?.id??null,stage:bossStage||null};return {next,result};
   } else if (command === "cmd-disassemble") {
     const id = String(body.mutant_id ?? "");
     const mutant = next.mutants.find(m => m.id === id);
@@ -122,7 +117,10 @@ async function execute(command: string, state: GameState, body: Record<string, u
     }
     if (purchase.booster) next.boosters += purchase.booster;
     result = { purchase };
-  } else if (command === "cmd-set-squad") {
+  } else if (command === "cmd-set-talent") {
+ const mutant=next.mutants.find(m=>m.id===String(body.mutant_id??""));if(!mutant)throw new Error("mutant_not_found");
+ mutant.talents=validateTalentSelection(mutant,body.talents);result={mutant_id:mutant.id,talents:mutant.talents};
+ } else if (command === "cmd-set-squad") {
     const squad = body.squad;
     const positions = body.positions;
     if (!Array.isArray(squad) || squad.length !== 3 || !Array.isArray(positions) || positions.length !== 3) throw new Error("invalid_squad");

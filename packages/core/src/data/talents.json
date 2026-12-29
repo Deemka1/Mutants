@@ -1,17 +1,313 @@
 [
- {"id":"iron_skin","name":"Железная кожа","description":"Получает меньше урона","effect":{"type":"damageReduction","value":0.12}},
- {"id":"predator","name":"Хищник","description":"Бонус к урону по цели с низким здоровьем","effect":{"type":"executeBonus","value":0.25}},
- {"id":"regeneration","name":"Регенерация","description":"Восстанавливает здоровье каждый ход","effect":{"type":"regeneration","value":5}},
- {"id":"rapid","name":"Быстрый старт","description":"Начинает бой с дополнительной инициативой","effect":{"type":"initiative","value":8}},
- {"id":"venom","name":"Ядовитые железы","description":"Накладывает периодический урон","effect":{"type":"poison","value":4}},
- {"id":"critical","name":"Точный удар","description":"Повышает шанс критического удара","effect":{"type":"criticalChance","value":0.12}},
- {"id":"guardian","name":"Перехват","description":"Снижает урон по союзнику","effect":{"type":"allyGuard","value":0.1}},
- {"id":"vampire","name":"Поглощение","description":"Возвращает часть нанесённого урона","effect":{"type":"lifesteal","value":0.08}},
- {"id":"overload","name":"Перегрузка","description":"Каждый третий ход усиливает атаку","effect":{"type":"periodicPower","value":0.35}},
- {"id":"focus","name":"Фокус","description":"Повышает точность и урон","effect":{"type":"flatAttack","value":3}},
- {"id":"last_stand","name":"Последний рубеж","description":"Урон растёт при низком здоровье","effect":{"type":"lowHealthBonus","value":0.2}},
- {"id":"healer","name":"Стимулятор","description":"Лечит самого раненого союзника","effect":{"type":"teamHeal","value":4}},
- {"id":"hex","name":"Проклятие","description":"Ослабляет атаку противника","effect":{"type":"weaken","value":0.1}},
- {"id":"splash","name":"Взрывная атака","description":"Наносит небольшой урон соседней цели","effect":{"type":"splash","value":0.25}},
- {"id":"thorns","name":"Шипы","description":"Возвращает часть полученного урона","effect":{"type":"thorns","value":0.08}}
+  {
+    "id": "iron_skin",
+    "name": "Железная кожа",
+    "nameEn": "Iron Skin",
+    "description": "Получает меньше урона",
+    "descriptionEn": "Takes reduced damage",
+    "effect": {
+      "type": "damageReduction",
+      "value": 0.12
+    },
+    "unlock": {
+      "level": 1,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "predator",
+    "name": "Хищник",
+    "nameEn": "Predator",
+    "description": "Бонус к урону по цели с низким здоровьем",
+    "descriptionEn": "Bonus damage against low-health targets",
+    "effect": {
+      "type": "executeBonus",
+      "value": 0.25
+    },
+    "unlock": {
+      "level": 3,
+      "rarities": [
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "regeneration",
+    "name": "Регенерация",
+    "nameEn": "Regeneration",
+    "description": "Восстанавливает здоровье каждый ход",
+    "descriptionEn": "Restores health each turn",
+    "effect": {
+      "type": "regeneration",
+      "value": 5
+    },
+    "unlock": {
+      "level": 1,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "rapid",
+    "name": "Быстрый старт",
+    "nameEn": "Quick Start",
+    "description": "Начинает бой с дополнительной инициативой",
+    "descriptionEn": "Starts battle with extra initiative",
+    "effect": {
+      "type": "initiative",
+      "value": 8
+    },
+    "unlock": {
+      "level": 2,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "venom",
+    "name": "Ядовитые железы",
+    "nameEn": "Venom Glands",
+    "description": "Накладывает периодический урон",
+    "descriptionEn": "Applies damage over time",
+    "effect": {
+      "type": "poison",
+      "value": 4
+    },
+    "unlock": {
+      "level": 5,
+      "rarities": [
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "critical",
+    "name": "Точный удар",
+    "nameEn": "Precision Strike",
+    "description": "Повышает шанс критического удара",
+    "descriptionEn": "Increases critical chance",
+    "effect": {
+      "type": "criticalChance",
+      "value": 0.12
+    },
+    "unlock": {
+      "level": 2,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "guardian",
+    "name": "Перехват",
+    "nameEn": "Guardian",
+    "description": "Снижает урон по союзнику",
+    "descriptionEn": "Reduces damage taken by an ally",
+    "effect": {
+      "type": "allyGuard",
+      "value": 0.1
+    },
+    "unlock": {
+      "level": 4,
+      "rarities": [
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "vampire",
+    "name": "Поглощение",
+    "nameEn": "Vampirism",
+    "description": "Возвращает часть нанесённого урона",
+    "descriptionEn": "Restores a portion of damage dealt",
+    "effect": {
+      "type": "lifesteal",
+      "value": 0.08
+    },
+    "unlock": {
+      "level": 6,
+      "rarities": [
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "overload",
+    "name": "Перегрузка",
+    "nameEn": "Overload",
+    "description": "Каждый третий ход усиливает атаку",
+    "descriptionEn": "Empowers an attack every third turn",
+    "effect": {
+      "type": "periodicPower",
+      "value": 0.35
+    },
+    "unlock": {
+      "level": 4,
+      "rarities": [
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "focus",
+    "name": "Фокус",
+    "nameEn": "Focus",
+    "description": "Повышает точность и урон",
+    "descriptionEn": "Increases accuracy and damage",
+    "effect": {
+      "type": "flatAttack",
+      "value": 3
+    },
+    "unlock": {
+      "level": 1,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "last_stand",
+    "name": "Последний рубеж",
+    "nameEn": "Last Stand",
+    "description": "Урон растёт при низком здоровье",
+    "descriptionEn": "Damage increases at low health",
+    "effect": {
+      "type": "lowHealthBonus",
+      "value": 0.2
+    },
+    "unlock": {
+      "level": 5,
+      "rarities": [
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "healer",
+    "name": "Стимулятор",
+    "nameEn": "Stimulator",
+    "description": "Лечит самого раненого союзника",
+    "descriptionEn": "Heals the most wounded ally",
+    "effect": {
+      "type": "teamHeal",
+      "value": 4
+    },
+    "unlock": {
+      "level": 2,
+      "rarities": [
+        "Common",
+        "Uncommon",
+        "Rare",
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "hex",
+    "name": "Проклятие",
+    "nameEn": "Hex",
+    "description": "Ослабляет атаку противника",
+    "descriptionEn": "Weakens enemy attacks",
+    "effect": {
+      "type": "weaken",
+      "value": 0.1
+    },
+    "unlock": {
+      "level": 6,
+      "rarities": [
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "splash",
+    "name": "Взрывная атака",
+    "nameEn": "Splash Attack",
+    "description": "Наносит небольшой урон соседней цели",
+    "descriptionEn": "Deals splash damage to another target",
+    "effect": {
+      "type": "splash",
+      "value": 0.25
+    },
+    "unlock": {
+      "level": 7,
+      "rarities": [
+        "Epic",
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  },
+  {
+    "id": "thorns",
+    "name": "Шипы",
+    "nameEn": "Thorns",
+    "description": "Возвращает часть полученного урона",
+    "descriptionEn": "Reflects a portion of damage received",
+    "effect": {
+      "type": "thorns",
+      "value": 0.08
+    },
+    "unlock": {
+      "level": 8,
+      "rarities": [
+        "Legendary",
+        "Mythic"
+      ]
+    }
+  }
 ]
