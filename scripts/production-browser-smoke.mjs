@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 
 const origin = process.env.PRODUCTION_URL;
 assert.ok(origin, 'PRODUCTION_URL must point to the deployed Pages site');
+const admin = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false }, realtime: { transport: ws } });
+assert.ok(process.env.SUPABASE_SERVICE_ROLE_KEY, 'Ephemeral service-role key is required to clean the smoke-test guest');
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+let page;
 try {
-  const page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
+  page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', error => errors.push('pageerror: '+error.message));
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
@@ -26,5 +31,14 @@ try {
   assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
   console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas and RU/EN toggle.');
 } finally {
-  await browser.close();
+  try {
+    const userId = page ? await page.evaluate(() => { const key = Object.keys(localStorage).find(k => k.endsWith('-auth-token')); if (!key) return null; try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value?.user?.id ?? value?.currentSession?.user?.id ?? null; } catch { return null; } }).catch(() => null) : null;
+    if (userId) {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
+      if (deleteError) throw new Error('Failed to delete production browser smoke guest ' + userId + ': ' + deleteError.message);
+      const { data: residue, error: checkError } = await admin.from('profiles').select('id').eq('id', userId).maybeSingle();
+      assert.ifError(checkError);
+      assert.equal(residue, null, 'Production browser smoke guest data must be deleted');
+    }
+  } finally { await browser.close(); }
 }
