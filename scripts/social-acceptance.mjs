@@ -55,8 +55,9 @@ try{
  const rent=ok(await call(member,'cmd-bourse-rent',{listing_id:listing.id}),'bourse rent').result;
  assert.equal(rent.paid,100);assert.equal(rent.owner_share,70);
  const arenaDenied=await call(member,'cmd-arena-battle',{borrow_grant_id:rent.grant.id});denied(arenaDenied,'arena_borrowed_mutant_forbidden','arena must reject borrow grant');
+ const memberProfile=await admin.from('profiles').select('state').eq('id',member.uid).single();assert.ifError(memberProfile.error);const twoOwn=structuredClone(memberProfile.data.state);twoOwn.squad=[member.team[0].id,member.team[1].id,null];twoOwn.positions=['front','middle','back'];const twoOwnSave=await admin.rpc('sync_game_state',{p_user_id:member.uid,p_state:twoOwn});assert.ifError(twoOwnSave.error);
  const battle=ok(await call(member,'cmd-battle',{enemy:'normal',borrow_grant_id:rent.grant.id,borrow_slot:2}),'PvE borrowed battle');
- assert.equal(battle.result.borrowed.owner_id,leader.uid);
+ assert.equal(battle.result.borrowed.owner_id,leader.uid);assert.equal(battle.result.borrowed.slot,2);
  const grant=await admin.from('borrow_grants').select('consumed').eq('id',rent.grant.id).single();assert.ifError(grant.error);assert.equal(grant.data.consumed,true);
  const ownerAfter=await admin.from('profiles').select('state').eq('id',leader.uid).single();assert.ifError(ownerAfter.error);assert.ok(ownerAfter.data.state.essence>=570,'owner fixed share reward should be credited');
  denied(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[0].id,price:100}),'bourse_mutant_cooldown','mutant cooldown after rental');
