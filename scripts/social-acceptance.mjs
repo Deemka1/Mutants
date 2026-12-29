@@ -22,7 +22,7 @@ async function call(p,name,payload={},requestId=id()){
  if(r.error){let detail={};try{detail=await r.error.context?.clone?.().json?.()??{}}catch{}return {error:r.error,detail,status:r.error.context?.status??0};}
  return {data:r.data};
 }
-function ok(r,label){assert.ifError(r.error,label+': '+JSON.stringify(r.detail));assert.ok(r.data,label+': no data');return r.data;}
+function ok(r,label){if(r.error)throw new Error(label+': HTTP '+r.status+' '+JSON.stringify(r.detail??r.error));assert.ok(r.data,label+': no data');return r.data;}
 function denied(r,code,label){assert.ok(r.error,label+': expected rejection');assert.equal(r.detail.error,code,label+': unexpected error');}
 try{
  const leader=await guest('clan-leader'),member=await guest('clan-member'),invitee=await guest('clan-invitee');
