@@ -52,12 +52,19 @@ try{
  const botBattle=ok(await call(weak,'cmd-arena-battle',{match_id:botMatch.id}),'bot battle');assert.equal(botBattle.result.battle.defender_snapshot.length,3);assert.ok(botBattle.result.battle.log.length>0);
  console.log('arena acceptance: low-league bot fallback and server battle passed');
  // Shop purchase debits arena tokens and grants the configured DNA reward.
- const tokens=await admin.from('arena_state').update({tokens:200}).eq('user_id',weak.uid);assert.ifError(tokens.error);
+ const tokens=await admin.from('arena_state').update({tokens:1000}).eq('user_id',weak.uid);assert.ifError(tokens.error);
  const before=await admin.from('profiles').select('state').eq('id',weak.uid).single();assert.ifError(before.error);
  const dnaBefore=before.data.state.highTierDna??0;
- const purchase=ok(await call(weak,'cmd-arena-shop',{product_id:'high_dna'}),'arena shop');
- assert.equal(purchase.result.purchase.reward.type,'highTierDna');assert.equal(purchase.state.highTierDna,dnaBefore+1);assert.equal(purchase.result.arena_state.tokens,110);
- console.log('arena acceptance: token shop debit and DNA reward passed');
+ const purchase=ok(await call(weak,'cmd-arena-shop',{product_id:'high_dna'}),'arena shop high DNA');
+ assert.equal(purchase.result.purchase.reward.type,'highTierDna');assert.equal(purchase.state.highTierDna,dnaBefore+1);
+ const guarantee=ok(await call(weak,'cmd-arena-shop',{product_id:'gene_guarantee'}),'arena shop gene guarantee');
+ assert.equal(guarantee.result.purchase.reward.type,'geneGuarantee');assert.equal(guarantee.state.geneGuarantees,1);
+ const fragments=ok(await call(weak,'cmd-arena-shop',{product_id:'gene_fragments'}),'arena shop gene fragments');
+ assert.equal(fragments.result.purchase.reward.type,'geneFragments');assert.equal(fragments.state.geneFragments,10);
+ const cosmetic=ok(await call(weak,'cmd-arena-shop',{product_id:'arena_skin'}),'arena shop cosmetic');
+ assert.equal(cosmetic.result.purchase.reward.type,'cosmetic');assert.ok(cosmetic.state.cosmetics.includes('arena_camouflage'));
+ const finalTokens=await admin.from('arena_state').select('tokens').eq('user_id',weak.uid).single();assert.ifError(finalTokens.error);assert.equal(finalTokens.data.tokens,535);
+ console.log('arena acceptance: all four token shop products debit and grant correctly');
  // Borrowed units are explicitly rejected for arena defense.
  const borrowed=structuredClone(purchase.state);borrowed.mutants[0].borrowed=true;
  const borrowedUpdate=await admin.from('profiles').update({state:borrowed}).eq('id',weak.uid);assert.ifError(borrowedUpdate.error);
