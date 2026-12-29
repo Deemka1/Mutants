@@ -151,7 +151,11 @@ jobs:
           grep -q 'MUTANTS' /tmp/mutants-production.html
           asset=$(grep -oE 'src="[^"]+\.js"' /tmp/mutants-production.html | cut -d'"' -f2 | grep -vE '^https?://' | head -1)
           test -n "$asset"
-          asset_url="${url%/}/$(echo "$asset" | sed 's#^\./##')"
+          case "$asset" in
+            http*) asset_url="$asset" ;;
+            /*) asset_url="${url%/}${asset}" ;;
+            *) asset_url="${url%/}/${asset#./}" ;;
+          esac
           asset_type=$(curl --silent --show-error --location --head "$asset_url" | awk -F': ' 'tolower($1)=="content-type"{print $2}' | tr -d '\r' | tail -1)
           echo "Production entry JS content-type: $asset_type ($asset_url)"
           [[ "$asset_type" == *javascript* ]]

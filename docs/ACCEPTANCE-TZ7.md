@@ -25,7 +25,7 @@
 | Screenshot-артефакты всех экранов mobile + desktop | pass (run #161) | Artifact `tz7-screen-captures`: 20 screenshots (10 screens × mobile + desktop) |
 | Регрессия игровой логики ТЗ1–ТЗ5 | pass (run #161) | Core tests, live server, Legendary/Mythic, arena, clan/borrowing acceptance |
 | CI и production deploy | run #161 success; run #163 production browser smoke exposed outdated arena click coordinate in the acceptance script, corrected in this commit and queued for rerun |
-| Production URL отдаёт приложение | HTTP 200 verified in run #161; production browser smoke coordinate corrected for rerun |
+| Production URL отдаёт приложение | HTTP 200 verified in runs #161 and #164. Run #164's JS content-type check constructed a double-slash URL for root-relative Vite assets; deploy verification now resolves root-relative and relative paths correctly. |
 
 ## Осознанно не сделано
 
@@ -38,4 +38,4 @@
 
 ## Артефакты
 
-Run #161 completed successfully, including deploy and production browser smoke. Run #163 exposed a stale arena-navigation coordinate in the production smoke script (the UI navigation had moved to the bottom bar); the script is corrected in this commit. Final rerun status is reported separately after Actions completes.
+Run #161 completed successfully, including deploy and production browser smoke. Run #163 exposed a stale arena-navigation coordinate; run #164 corrected that coordinate and deployed successfully, but the production asset verification constructed a double-slash URL for a root-relative Vite asset. This commit fixes URL resolution; run #165 is the final verification.
