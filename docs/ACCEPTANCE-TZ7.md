@@ -6,7 +6,7 @@
 
 | Критерий | Статус | Доказательство / ограничение |
 |---|---|---|
-| Яркое cartoon-направление вместо тёмного labwaste | implemented, CI pending | `docs/ART_DIRECTION.md`, `apps/client/src/style.css`, Phaser scene palette |
+| Яркое cartoon-направление вместо тёмного labwaste | pass (run #161) | `docs/ART_DIRECTION.md`, `apps/client/src/style.css`, Phaser scene palette |
 | D-038 сохранено в истории и помечено заменённым | pass | `docs/DECISIONS.md`: D-038 → D-040 |
 | D-040 добавлено без изменения D-001…D-039, кроме визуальной части D-038 | pass | `docs/DECISIONS.md` |
 | Светлые панели, толстые тёмные обводки, яркие кнопки | partial | Новая светлая палитра и толстые обводки; часть старых Phaser-прямоугольников ещё не имеет скругления |
@@ -21,11 +21,11 @@
 | Интеграция загрузки персонажей | implemented, CI pending | `BootScene.preload()` загружает 15 SVG; `GameScene.characterPortrait()` использует текстуры с дружелюбным fallback |
 | Иконки UI | partial | Используется текущий UI atlas; отдельный обновлённый набор SVG icons не изготовлен |
 | Производительность: атлас/сжатие | partial | UI atlas сохраняется единым; 15 placeholder SVG кешируются при preload. Отдельная оптимизация WebP/texture atlas персонажей не выполнена |
-| Адаптивность mobile + desktop | pending CI | Playwright viewport 390×844 и 1440×1000; screenshots запланированы |
-| Screenshot-артефакты всех экранов mobile + desktop | pending CI | Workflow upload artifact `tz7-screen-captures`; e2e создаёт 10 × 2 screenshots |
-| Регрессия игровой логики ТЗ1–ТЗ5 | pending CI | Workflow запускает core tests и существующие live/server acceptance suites; логика/баланс/миграции не менялись в ТЗ7 |
-| CI и production deploy | pending CI | Run будет зафиксирован после завершения Actions |
-| Production URL отдаёт приложение | pending CI | Workflow проверяет HTTP 200 и production browser smoke |
+| Адаптивность mobile + desktop | pass (run #161) | Playwright mobile 390×844 и desktop 1440×1000 |
+| Screenshot-артефакты всех экранов mobile + desktop | pass (run #161) | Artifact `tz7-screen-captures`: 20 screenshots (10 screens × mobile + desktop) |
+| Регрессия игровой логики ТЗ1–ТЗ5 | pass (run #161) | Core tests, live server, Legendary/Mythic, arena, clan/borrowing acceptance |
+| CI и production deploy | run #161 success; run #163 production browser smoke exposed outdated arena click coordinate in the acceptance script, corrected in this commit and queued for rerun |
+| Production URL отдаёт приложение | HTTP 200 verified in run #161; production browser smoke coordinate corrected for rerun |
 
 ## Осознанно не сделано
 
@@ -38,4 +38,4 @@
 
 ## Артефакты
 
-Заполняется после завершения GitHub Actions run. До этого статусы CI/deploy/screenshots не объявляются успешными.
+Run #161 completed successfully, including deploy and production browser smoke. Run #163 exposed a stale arena-navigation coordinate in the production smoke script (the UI navigation had moved to the bottom bar); the script is corrected in this commit. Final rerun status is reported separately after Actions completes.

@@ -29,7 +29,7 @@ try {
   await page.waitForTimeout(150);
   await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
   await page.waitForTimeout(150);
-  await page.mouse.click(bounds.x + bounds.width * (62/480), bounds.y + bounds.height * (151/900));
+  await page.mouse.click(bounds.x + bounds.width * (304/480), bounds.y + bounds.height * (862/900));
   await page.waitForResponse(response => response.url().includes('/functions/v1/cmd-arena-state'), { timeout: 10000 });
   assert.ok(arenaResponses.includes(200), 'Arena screen must hydrate its server state');
   assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
