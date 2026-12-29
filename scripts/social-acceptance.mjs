@@ -23,7 +23,7 @@ async function call(p,name,payload={},requestId=id()){
  return {data:r.data};
 }
 function ok(r,label){if(r.error)throw new Error(label+': HTTP '+r.status+' '+JSON.stringify(r.detail??r.error));assert.ok(r.data,label+': no data');return r.data;}
-function denied(r,code,label){assert.ok(r.error,label+': expected rejection');assert.equal(r.detail.error,code,label+': unexpected error');}
+function denied(r,code,label){assert.ok(r.error,label+': expected rejection');const raw=r.detail?.error;const actual=typeof raw==='string'?raw:(raw?.message??r.detail?.message??String(raw));assert.equal(actual,code,label+': unexpected error '+JSON.stringify(r.detail));}
 try{
  const leader=await guest('clan-leader'),member=await guest('clan-member'),invitee=await guest('clan-invitee');
  const created=ok(await call(leader,'cmd-clan-create',{name:'Acceptance '+id().slice(0,6),tag:'T'+id().slice(0,3).toUpperCase(),type:'open'}),'create clan');
