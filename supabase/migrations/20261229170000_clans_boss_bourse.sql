@@ -57,7 +57,7 @@ create table if not exists public.borrow_grants(
  source text not null check(source in ('bourse','clan')),battle_use integer not null default 1 check(battle_use=1),
  consumed boolean not null default false,created_at timestamptz not null default now(),
  owner_reward_essence integer not null default 0 check(owner_reward_essence>=0),
- listing_id uuid references public.bourse_listings(id) on delete set null,cycle_id uuid references public.clan_boss_cycles(id) on delete set null,
+ listing_id uuid references public.bourse_listings(id) on delete set null,cycle_id uuid references public.clan_boss_cycles(id) on delete set null,clan_id uuid references public.clans(id) on delete set null,
  consumed_at timestamptz,check(owner_id<>borrower_id)
 );
 create index if not exists borrow_grants_borrower_idx on public.borrow_grants(borrower_id,consumed,created_at desc);

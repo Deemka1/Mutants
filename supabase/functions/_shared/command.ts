@@ -90,6 +90,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
     if(units.length===2&&next.mutants.length<3)units.push({mutant:{id:"tutorial-helper",speciesId:"medic",name:"Tutorial Drone",class:"Support",rarity:"Common",level:1,xp:0,genes:[null,null,null],talents:["healer"]},position:"middle"});
     if(units.length!==3||new Set(units.map(x=>x.mutant.id)).size!==3)throw new Error("invalid_squad");
     const seed=crypto.randomUUID(),bossConfig=boss?{name:boss.name.ru,hpMultiplier:boss.stats.hpMultiplier*stageConfig.hpMultiplier,attackMultiplier:boss.stats.attackMultiplier*stageConfig.attackMultiplier,ability:boss.ability}:undefined;
+    const borrowed=body.borrowed_mutant as Mutant|undefined;const borrowSlot=Number(body.borrow_slot??2);if(borrowed){if(!Number.isInteger(borrowSlot)||borrowSlot<0||borrowSlot>2)throw new Error("invalid_borrow_slot");units[borrowSlot]={mutant:borrowed,position:next.positions[borrowSlot]};}
     const battle=simulateBattle(units,mode==="boss"?"boss":enemy as EnemyType,seed,bossConfig);
     if(battle.won){next.battleWins++;if(boss){battle.loot=rollBossLoot(boss,bossStage,seed);next.bossProgress={...(next.bossProgress??{}),[boss.id]:bossStage};}
       const drops=[...battle.loot.items];if(next.battleWins===1&&!boss)drops.push(createItem("scrap",4,"first-contract-reward"));
@@ -97,7 +98,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
       for(const id of next.squad){const mutant=next.mutants.find(m=>m.id===id);if(mutant)Object.assign(mutant,addBattleXp(mutant,boss?60:enemy==="elite"?30:20));}
       next.questStep=Math.max(next.questStep,next.questStep>=5?6:2);
     }
-    result={battle,seed,enemy:mode==="boss"?"boss":enemy,mode,boss_id:boss?.id??null,stage:bossStage||null};return {next,result};
+    result={battle,seed,enemy:mode==="boss"?"boss":enemy,mode,boss_id:boss?.id??null,stage:bossStage||null,borrowed:body.borrowed_mutant?{mutant_id:(body.borrowed_mutant as Mutant).id,owner_id:body.borrow_owner_id,source:body.borrow_source}:null};return {next,result};
   } else if (command === "cmd-disassemble") {
     const id = String(body.mutant_id ?? "");
     const mutant = next.mutants.find(m => m.id === id);
@@ -184,9 +185,20 @@ export async function handle(command: string, req: Request): Promise<Response> {
     }
     try {
       const current = await loadState(admin, userId);
-      const applied = await execute(command, current, { ...body, client_request_id: requestId }, userId);
+      let commandBody={...body,client_request_id:requestId};
+      let borrowGrantId:string|null=null;
+      if(command==="cmd-battle"&&body.borrow_grant_id){
+        if(body.mode!=="boss"&&body.mode!==undefined&&body.mode!=="standard")throw new Error("borrow_source_not_allowed");
+        borrowGrantId=String(body.borrow_grant_id);
+        const grant=await admin.from("borrow_grants").select("*").eq("id",borrowGrantId).eq("borrower_id",userId).eq("consumed",false).maybeSingle();
+        if(grant.error)throw grant.error;if(!grant.data||grant.data.owner_id===userId||!["bourse","clan"].includes(grant.data.source))throw new Error("borrow_grant_invalid");
+        const ownerState=await loadState(admin,grant.data.owner_id);const borrowed=ownerState.mutants.find(m=>m.id===grant.data.mutant_id);
+        if(!borrowed||borrowed.locked)throw new Error("borrow_mutant_unavailable");
+        commandBody={...commandBody,borrowed_mutant:borrowed,borrow_owner_id:grant.data.owner_id,borrow_source:grant.data.source};
+      }
+      const applied = await execute(command, current, commandBody, userId);
       const response = { state: applied.next, result: applied.result };
-      const { error: commitError } = await admin.rpc("commit_game_operation", { p_user_id: userId, p_client_request_id: requestId, p_state: applied.next, p_result: response });
+      const { error: commitError } = await admin.rpc(borrowGrantId?"commit_game_operation_with_borrow":"commit_game_operation", { p_user_id: userId, p_client_request_id: requestId, p_state: applied.next, p_result: response, ...(borrowGrantId?{p_borrow_grant_id:borrowGrantId}:{}) });
       if (commitError) throw commitError;
       return json(response);
     } catch (error) {

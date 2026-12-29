@@ -13,7 +13,7 @@ async function reserve(admin:any,uid:string,rid:string,cmd:string){const q=await
 async function finish(admin:any,uid:string,rid:string,response:any){const {error}=await admin.from("operations").update({status:"completed",result:response,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("client_request_id",rid).eq("status","processing");if(error)throw error;}
 export async function handleArenaCommand(cmd:string,admin:any,uid:string,body:Record<string,unknown>){
  if(cmd==="cmd-arena-state"){const state=await load(admin,uid),season=await activeSeason(admin),a=await getArena(admin,uid,season.id);const d=await admin.from("arena_defense").select("team,power,updated_at").eq("user_id",uid).maybeSingle();if(d.error)throw d.error;return {state,result:{arena_state:a,defense:d.data,season}};}
- const rid=String(body.client_request_id??"");if(rid.length<8||rid.length>128)throw Error("invalid_client_request_id");
+ if(cmd==="cmd-arena-battle"&&body.borrow_grant_id)throw Error("arena_borrowed_mutant_forbidden");const rid=String(body.client_request_id??"");if(rid.length<8||rid.length>128)throw Error("invalid_client_request_id");
  const replay=await reserve(admin,uid,rid,cmd);if(replay)return replay;
  try{
   let state=await load(admin,uid);const season=await activeSeason(admin);let a=await getArena(admin,uid,season.id),result:any={};
