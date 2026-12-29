@@ -87,7 +87,7 @@ jobs:
         shell: bash
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate cmd-set-talent; do
+          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate cmd-set-talent cmd-arena-set-defense cmd-arena-matchmake cmd-arena-battle cmd-arena-shop cmd-season-claim cmd-season-rollover; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
           supabase db push --linked --yes

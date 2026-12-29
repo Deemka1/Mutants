@@ -76,3 +76,11 @@
 - [x] Three data-defined bosses with two ordered stages and per-stage loot tables.
 - [x] Live server acceptance, talent persistence, squad/accelerate idempotency, boss loot and Legendary/Mythic protection with throwaway-account cleanup passed in CI.
 - [ ] Production browser smoke and final release sign-off.
+
+## ТЗ №4 — асинхронная арена
+- [x] Дифференциальный тест талантов: одинаковый seed/отряд, измеряемый урон с талантом и без.
+- [x] Playback-тесты 1× / 2× / skip: единый серверный итог и отсутствие анимационных событий при skip.
+- [x] Схема арены, снимки защиты, матчмейкинг по трофеям и силе, боты и награды за поражение.
+- [x] Серверные команды арены, магазин токенов, сезонные claim и rollover.
+- [x] Клиентский экран арены RU/EN.
+- [ ] Production live acceptance и post-deploy sign-off.

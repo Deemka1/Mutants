@@ -32,3 +32,6 @@ Production server mode is controlled by VITE_USE_SERVER=true and uses the dedica
 - docs/ARCHITECTURE.md, docs/DECISIONS.md, docs/adr — architecture and decisions.
 
 Production URL: https://mutants.pages.dev
+
+## Async arena
+Arena defense is stored as a server-side squad snapshot. Matchmaking filters by trophies and calculated team power, with data-defined bot fallback. Arena battles are server-authoritative; both wins and losses award arena tokens. Tokens purchase exclusive arena goods. Season rollover is invoked daily by the scheduled GitHub Actions workflow and closes a season only after its configured end time.

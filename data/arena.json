@@ -1,0 +1,193 @@
+{
+  "seasonDays": 30,
+  "matchmaking": {
+    "trophyWindow": 180,
+    "powerMinRatio": 0.72,
+    "powerMaxRatio": 1.28
+  },
+  "trophies": {
+    "win": 20,
+    "loss": 5,
+    "minimum": 0
+  },
+  "rewards": {
+    "win": {
+      "tokens": 12,
+      "essence": 3
+    },
+    "loss": {
+      "tokens": 3,
+      "essence": 0
+    }
+  },
+  "leagues": [
+    {
+      "id": "scrap",
+      "min": 0,
+      "name": {
+        "ru": "Лом",
+        "en": "Scrap"
+      }
+    },
+    {
+      "id": "bronze",
+      "min": 250,
+      "name": {
+        "ru": "Бронза",
+        "en": "Bronze"
+      }
+    },
+    {
+      "id": "silver",
+      "min": 600,
+      "name": {
+        "ru": "Серебро",
+        "en": "Silver"
+      }
+    },
+    {
+      "id": "gold",
+      "min": 1100,
+      "name": {
+        "ru": "Золото",
+        "en": "Gold"
+      }
+    },
+    {
+      "id": "platinum",
+      "min": 1800,
+      "name": {
+        "ru": "Платина",
+        "en": "Platinum"
+      }
+    }
+  ],
+  "bots": [
+    {
+      "id": "bot-scrap-1",
+      "name": "Ржавый дозор",
+      "power": 110,
+      "team": [
+        {
+          "mutant": {
+            "id": "bot-rat",
+            "speciesId": "rat",
+            "name": "Мутокрыс",
+            "class": "Warrior",
+            "rarity": "Common",
+            "level": 1,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": []
+          },
+          "position": "front"
+        },
+        {
+          "mutant": {
+            "id": "bot-gecko",
+            "speciesId": "gecko",
+            "name": "Геккон",
+            "class": "Shooter",
+            "rarity": "Common",
+            "level": 1,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": []
+          },
+          "position": "middle"
+        },
+        {
+          "mutant": {
+            "id": "bot-medic",
+            "speciesId": "medic",
+            "name": "Медик",
+            "class": "Support",
+            "rarity": "Common",
+            "level": 1,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": [
+              "regeneration"
+            ]
+          },
+          "position": "back"
+        }
+      ]
+    },
+    {
+      "id": "bot-scrap-2",
+      "name": "Пыльные охотники",
+      "power": 145,
+      "team": [
+        {
+          "mutant": {
+            "id": "bot-wolf",
+            "speciesId": "wolf",
+            "name": "Пустынный волк",
+            "class": "Assassin",
+            "rarity": "Common",
+            "level": 2,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": []
+          },
+          "position": "front"
+        },
+        {
+          "mutant": {
+            "id": "bot-boar",
+            "speciesId": "boar",
+            "name": "Кабан",
+            "class": "Warrior",
+            "rarity": "Common",
+            "level": 2,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": [
+              "iron_skin"
+            ]
+          },
+          "position": "middle"
+        },
+        {
+          "mutant": {
+            "id": "bot-moth",
+            "speciesId": "moth",
+            "name": "Пепельная моль",
+            "class": "Mage",
+            "rarity": "Common",
+            "level": 2,
+            "xp": 0,
+            "genes": [
+              null,
+              null,
+              null
+            ],
+            "talents": []
+          },
+          "position": "back"
+        }
+      ]
+    }
+  ]
+}

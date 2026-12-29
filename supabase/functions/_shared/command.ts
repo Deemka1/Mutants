@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { handleArenaCommand } from "./arena.ts";
 import {
   createInitialState, mergeItems, withdrawBufferItem, storeLoot, runLab,
   simulateBattle, disassemble, buyShopItem, addBattleXp, accelerateLevel, createItem, rollBossLoot, BOSSES, validateTalentSelection,
@@ -163,6 +164,7 @@ export async function handle(command: string, req: Request): Promise<Response> {
     const { userId, admin } = await authenticate(req);
     const body = await req.json().catch(() => ({})) as Record<string, unknown>;
     if (body.user_id !== undefined && body.user_id !== userId) return json({ error: "owner_mismatch" }, 403);
+    if (command.startsWith("cmd-arena-") || command === "cmd-season-claim") return json(await handleArenaCommand(command, admin, userId, body));
     if (command === "cmd-state") {
       const state = await loadState(admin, userId);
       return json({ state });

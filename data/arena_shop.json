@@ -1,0 +1,66 @@
+[
+  {
+    "id": "high_dna",
+    "name": {
+      "ru": "ДНК высокого тира",
+      "en": "High-tier DNA"
+    },
+    "description": {
+      "ru": "Банка ДНК",
+      "en": "DNA jar"
+    },
+    "cost": 90,
+    "reward": {
+      "type": "dna",
+      "amount": 1
+    }
+  },
+  {
+    "id": "gene_guarantee",
+    "name": {
+      "ru": "Гарантия гена",
+      "en": "Gene guarantee"
+    },
+    "description": {
+      "ru": "Гарантированная передача гена",
+      "en": "Guaranteed gene inheritance"
+    },
+    "cost": 140,
+    "reward": {
+      "type": "geneGuarantee",
+      "amount": 1
+    }
+  },
+  {
+    "id": "gene_fragments",
+    "name": {
+      "ru": "Фрагменты генов ×10",
+      "en": "Gene fragments ×10"
+    },
+    "description": {
+      "ru": "Материал генетики",
+      "en": "Genetics material"
+    },
+    "cost": 55,
+    "reward": {
+      "type": "geneFragments",
+      "amount": 10
+    }
+  },
+  {
+    "id": "arena_skin",
+    "name": {
+      "ru": "Камуфляж арены",
+      "en": "Arena camouflage"
+    },
+    "description": {
+      "ru": "Косметика",
+      "en": "Cosmetic"
+    },
+    "cost": 180,
+    "reward": {
+      "type": "cosmetic",
+      "id": "arena_camouflage"
+    }
+  }
+]
