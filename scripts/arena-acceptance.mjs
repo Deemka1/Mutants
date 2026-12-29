@@ -7,7 +7,7 @@ const url=process.env.VITE_SUPABASE_URL,anon=process.env.VITE_SUPABASE_ANON_KEY,
 assert.ok(url&&anon&&service,'Supabase anon and ephemeral service-role credentials are required');
 const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false},realtime:{transport:ws}});
 const id=()=>crypto.randomUUID();
-const guests=[];
+const guests=[];let fixtureSeasonId=null;
 async function guest(label){
  const client=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},realtime:{transport:ws}});
  const auth=await client.auth.signInAnonymously();assert.ifError(auth.error);assert.ok(auth.data.user?.id);
@@ -43,7 +43,7 @@ try{
  const matchRow=await admin.from('arena_matches').select('status,log,result').eq('id',preview.id).single();assert.ifError(matchRow.error);assert.equal(matchRow.data.status,'completed');assert.deepEqual(matchRow.data.log,b.log);
  console.log('arena acceptance: live match, defense snapshot and result/trophy/token update passed');
  // Bot fallback is deliberately tested at a trophy count outside any live player's window.
- const far=await admin.from('arena_state').update({trophies:990000}).eq('user_id',weak.uid);assert.ifError(far.error);
+ const far=await admin.from('arena_state').update({trophies:600}).eq('user_id',weak.uid);assert.ifError(far.error);
  const botMatch=ok(await call(weak,'cmd-arena-matchmake'),'bot fallback').result.match;
  assert.equal(botMatch.preview.is_bot,true);assert.ok(botMatch.preview.bot_id);assert.equal(botMatch.preview.team.length,3);
  console.log('arena acceptance: low-league bot fallback passed');
@@ -61,13 +61,14 @@ try{
  console.log('arena acceptance: borrowed mutant rejection passed');
  // One-time season claim is verified with an isolated closed season fixture.
  const testSeason=await admin.from('seasons').insert({slug:'arena-acceptance-'+id(),name:'Arena acceptance fixture',starts_at:new Date(Date.now()-86400000).toISOString(),ends_at:new Date(Date.now()-1000).toISOString(),active:false,status:'closed'}).select('id').single();assert.ifError(testSeason.error);
- const fixtureSeason=testSeason.data.id;
+ const fixtureSeason=testSeason.data.id;fixtureSeasonId=fixtureSeason;
  const resultInsert=await admin.from('arena_season_results').insert({user_id:weak.uid,season_id:fixtureSeason,trophies:990000,place:1,reward:{tokens:25,essence:10}});assert.ifError(resultInsert.error);
  const claim=ok(await call(weak,'cmd-season-claim'),'season claim');assert.equal(claim.result.claim.reward.tokens,25);
  const repeated=await call(weak,'cmd-season-claim');assert.ok(repeated.error);assert.equal(repeated.detail.error,'season_already_claimed');
  const deleteSeason=await admin.from('seasons').delete().eq('id',fixtureSeason);assert.ifError(deleteSeason.error);
  console.log('arena acceptance: one-time season claim passed');
 }finally{
+ if(fixtureSeasonId){const cleanupSeason=await admin.from('seasons').delete().eq('id',fixtureSeasonId);if(cleanupSeason.error)throw new Error('Failed to remove arena acceptance season fixture: '+cleanupSeason.error.message);}
  for(const p of guests){const {error}=await admin.auth.admin.deleteUser(p.uid);if(error)throw new Error('Failed to clean arena acceptance user '+p.uid+': '+error.message);const check=await admin.from('profiles').select('id').eq('id',p.uid).maybeSingle();assert.ifError(check.error);assert.equal(check.data,null);}
  console.log('arena acceptance: throwaway account cleanup passed');
 }

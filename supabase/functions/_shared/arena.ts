@@ -45,5 +45,5 @@ export async function handleArenaCommand(cmd:string,admin:any,uid:string,body:Re
    a={...a,tokens:a.tokens+Number(reward.tokens??0)};state.essence+=Number(reward.essence??0);const u=await admin.from("arena_state").upsert(a,{onConflict:"user_id"});if(u.error)throw u.error;const s=await admin.rpc("sync_game_state",{p_user_id:uid,p_state:state});if(s.error)throw s.error;result={claim:{season_id:closed.id,place:rr.data.place,reward},arena_state:a};
   }else throw Error("unknown_arena_command");
   const response={state,result};await finish(admin,uid,rid,response);return response;
- }catch(e){await admin.from("operations").update({status:"failed",result:{error:String(e instanceof Error?e.message:e)},updated_at:new Date().toISOString()}).eq("user_id",uid).eq("client_request_id",rid).eq("status","processing");throw e;}
+ }catch(e){if(cmd==="cmd-arena-battle"&&typeof body.match_id==="string")await admin.from("arena_matches").update({status:"expired"}).eq("id",String(body.match_id)).eq("status","resolving");await admin.from("operations").update({status:"failed",result:{error:String(e instanceof Error?e.message:e)},updated_at:new Date().toISOString()}).eq("user_id",uid).eq("client_request_id",rid).eq("status","processing");throw e;}
 }

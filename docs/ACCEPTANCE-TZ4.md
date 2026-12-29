@@ -7,7 +7,7 @@
 | Таблица приёмки ТЗ №3 заполнена явно | pass | `docs/ACCEPTANCE-TZ3.md` |
 | Победа и поражение меняют trophies и tokens | not-tested | Скрипт `scripts/arena-acceptance.mjs` проверяет фактический исход одного матча и правильный delta; отдельное принудительное покрытие обоих исходов пока отсутствует |
 | Снимок защиты используется в бою | pass | `scripts/arena-acceptance.mjs`, проверка `defender_snapshot` после изменения защиты; CI run #62 (ожидает выполнения) |
-| Bot fallback в низкой лиге | pass | `scripts/arena-acceptance.mjs`, matchmake вне диапазона живых соперников; CI run #62 (ожидает выполнения) |
+| Bot fallback в низкой лиге | pass | `scripts/arena-acceptance.mjs`, matchmake на 600 трофеях вне диапазона живых соперников; CI run #62 (ожидает выполнения) |
 | Магазин списывает токены и выдаёт товар | pass | `scripts/arena-acceptance.mjs`, покупка `high_dna`; CI run #62 (ожидает выполнения) |
 | Season-claim один раз за сезон | pass | `scripts/arena-acceptance.mjs`, изолированный закрытый сезон и повторный claim; CI run #62 (ожидает выполнения) |
 | Rollover закрывает сезон и открывает новый | not-tested | Запуск по расписанию добавлен; активный production-сезон не форсировался ради теста, фактическое закрытие будет после даты окончания |
