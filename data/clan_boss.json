@@ -12,7 +12,7 @@
     "phases": [
       {
         "id": 1,
-        "hpThreshold": 0,
+        "hpThreshold": 1,
         "damageMultiplier": 1
       },
       {
@@ -46,6 +46,15 @@
     "killChest": {
       "essence": 150,
       "geneFragments": 20
+    },
+    "stats": {
+      "hpMultiplier": 3.1,
+      "attackMultiplier": 1.25
+    },
+    "ability": {
+      "id": "toxic_wave",
+      "everyTurns": 3,
+      "power": 1.2
     }
   },
   "distribution": {
