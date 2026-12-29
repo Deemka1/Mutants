@@ -86,11 +86,20 @@ async function execute(command: string, state: GameState, body: Record<string, u
     let boss:any=null,bossStage=0,stageConfig:any=null;
     if(mode==="boss"){boss=BOSSES.find(x=>x.id===String(body.boss_id??""));if(!boss)throw new Error("invalid_boss");bossStage=requireInt(body.stage,1,boss.stages.length,"boss_stage");if(bossStage!==(next.bossProgress?.[boss.id]??0)+1)throw new Error("boss_stage_locked");stageConfig=boss.stages.find(x=>x.stage===bossStage);}
     else if(!["normal","elite"].includes(String(enemy)))throw new Error("invalid_enemy");
-    const units=next.squad.map((id,i)=>({mutant:next.mutants.find(m=>m.id===id),position:next.positions[i] as Position})).filter(x=>x.mutant) as {mutant:Mutant;position:Position}[];
-    if(units.length===2&&next.mutants.length<3)units.push({mutant:{id:"tutorial-helper",speciesId:"medic",name:"Tutorial Drone",class:"Support",rarity:"Common",level:1,xp:0,genes:[null,null,null],talents:["healer"]},position:"middle"});
+    const borrowed=body.borrowed_mutant as Mutant|undefined;const borrowSlot=Number(body.borrow_slot??2);
+    let units:{mutant:Mutant;position:Position}[];
+    if(borrowed){
+      if(!Number.isInteger(borrowSlot)||borrowSlot<0||borrowSlot>2)throw new Error("invalid_borrow_slot");
+      if(next.squad.includes(borrowed.id))throw new Error("borrow_duplicate_mutant");
+      const ownCount=next.squad.filter(Boolean).length;
+      if(ownCount<2||ownCount>3||(ownCount===2&&next.squad[borrowSlot]!==null))throw new Error("borrow_requires_two_owned_slots");
+      units=next.squad.map((id,i)=>({mutant:i===borrowSlot?borrowed:next.mutants.find(m=>m.id===id),position:next.positions[i] as Position})).filter(x=>x.mutant) as {mutant:Mutant;position:Position}[];
+    }else{
+      units=next.squad.map((id,i)=>({mutant:next.mutants.find(m=>m.id===id),position:next.positions[i] as Position})).filter(x=>x.mutant) as {mutant:Mutant;position:Position}[];
+      if(units.length===2&&next.mutants.length<3)units.push({mutant:{id:"tutorial-helper",speciesId:"medic",name:"Tutorial Drone",class:"Support",rarity:"Common",level:1,xp:0,genes:[null,null,null],talents:["healer"]},position:"middle"});
+    }
     if(units.length!==3||new Set(units.map(x=>x.mutant.id)).size!==3)throw new Error("invalid_squad");
     const seed=crypto.randomUUID(),bossConfig=boss?{name:boss.name.ru,hpMultiplier:boss.stats.hpMultiplier*stageConfig.hpMultiplier,attackMultiplier:boss.stats.attackMultiplier*stageConfig.attackMultiplier,ability:boss.ability}:undefined;
-    const borrowed=body.borrowed_mutant as Mutant|undefined;const borrowSlot=Number(body.borrow_slot??2);if(borrowed){if(!Number.isInteger(borrowSlot)||borrowSlot<0||borrowSlot>2)throw new Error("invalid_borrow_slot");if(next.squad.includes(borrowed.id))throw new Error("borrow_duplicate_mutant");units[borrowSlot]={mutant:borrowed,position:next.positions[borrowSlot]};}
     const battle=simulateBattle(units,mode==="boss"?"boss":enemy as EnemyType,seed,bossConfig);
     if(battle.won){next.battleWins++;if(boss){battle.loot=rollBossLoot(boss,bossStage,seed);next.bossProgress={...(next.bossProgress??{}),[boss.id]:bossStage};}
       const drops=[...battle.loot.items];if(next.battleWins===1&&!boss)drops.push(createItem("scrap",4,"first-contract-reward"));
@@ -98,7 +107,7 @@ async function execute(command: string, state: GameState, body: Record<string, u
       for(const id of next.squad){const mutant=next.mutants.find(m=>m.id===id);if(mutant)Object.assign(mutant,addBattleXp(mutant,boss?60:enemy==="elite"?30:20));}
       next.questStep=Math.max(next.questStep,next.questStep>=5?6:2);
     }
-    result={battle,seed,enemy:mode==="boss"?"boss":enemy,mode,boss_id:boss?.id??null,stage:bossStage||null,borrowed:body.borrowed_mutant?{mutant_id:(body.borrowed_mutant as Mutant).id,owner_id:body.borrow_owner_id,source:body.borrow_source}:null};return {next,result};
+    result={battle,seed,enemy:mode==="boss"?"boss":enemy,mode,boss_id:boss?.id??null,stage:bossStage||null,borrowed:body.borrowed_mutant?{mutant_id:(body.borrowed_mutant as Mutant).id,owner_id:body.borrow_owner_id,source:body.borrow_source,slot:borrowSlot}:null};return {next,result};
   } else if (command === "cmd-disassemble") {
     const id = String(body.mutant_id ?? "");
     const mutant = next.mutants.find(m => m.id === id);
