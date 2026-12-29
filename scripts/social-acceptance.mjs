@@ -47,7 +47,7 @@ try{
  ok(await call(member,'cmd-clan-boss-attack'),'second member boss attack');
  const bossAfter=ok(await call(leader,'cmd-clan-boss-state'),'clan boss after attacks').result;
  assert.ok(bossAfter.cycle.hp_remaining<bossBefore.cycle.hp_remaining,'shared clan HP must decrease');
- const phase=ok(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'phase claim');assert.ok(phase.result.reward.essence>=1);
+ const phase=ok(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'leader phase claim');assert.ok(phase.result.reward.essence>=1);const memberPhase=ok(await call(member,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'member phase claim');assert.equal(memberPhase.result.reward.essence,Math.max(1,Math.floor(20*memberPhase.result.share)));
  denied(await call(leader,'cmd-clan-boss-claim',{reward_key:'phase_1'}),'clan_boss_reward_already_claimed','phase claim once');
  const listing=ok(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[0].id,price:100}),'bourse list').result.listing;
  denied(await call(leader,'cmd-bourse-rent',{listing_id:listing.id}),'cannot_rent_own_mutant','cannot rent own mutant');
