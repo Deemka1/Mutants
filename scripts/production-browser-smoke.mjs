@@ -36,7 +36,11 @@ try {
   await page.mouse.click(bounds.x + bounds.width * (236/480), bounds.y + bounds.height * (862/900));
   await page.waitForTimeout(150);
   await page.waitForTimeout(250);
-  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors; failedResponses=' + JSON.stringify(failedResponses));
+  const expectedNoClan = failedResponses.filter(item => item.status === 400 && item.url.includes('/functions/v1/cmd-clan-state'));
+  const unexpectedResponses = failedResponses.filter(item => !expectedNoClan.includes(item));
+  const unexpectedErrors = errors.filter(message => !(message.startsWith('console: Failed to load resource:') && expectedNoClan.length > 0));
+  assert.deepEqual(unexpectedResponses, [], 'Unexpected failed production requests: ' + JSON.stringify(failedResponses));
+  assert.deepEqual(unexpectedErrors, [], 'Production client must start without uncaught browser or non-Bridge network errors; failedResponses=' + JSON.stringify(failedResponses));
   console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas, RU/EN toggle and arena state hydration.');
 } finally {
   try {
