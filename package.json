@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npm --workspace apps/client run dev",
     "build": "npm --workspace apps/client run build",
-    "test": "npm --workspace packages/core run test",
+    "test": "npm --workspace packages/core run test && npm --workspace apps/client run test && node scripts/i18n-audit.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "e2e": "node e2e/smoke.mjs"
   },

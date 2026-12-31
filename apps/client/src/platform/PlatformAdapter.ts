@@ -1,4 +1,4 @@
-export interface PlayerInfo {id:string;name:string;}
+export interface PlayerInfo {id:string;name:string;avatarUrl?:string;}
 export interface CatalogItem {id:string;price:string;}
 export interface PlatformAdapter {
  init():Promise<void>;getPlayer():Promise<PlayerInfo>;getLanguage?(): 'ru'|'en';gameReady?():void;isRewardedSupported?():boolean;
