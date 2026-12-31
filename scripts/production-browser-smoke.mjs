@@ -29,9 +29,12 @@ try {
   await page.waitForTimeout(150);
   await page.mouse.click(bounds.x + Math.min(425, bounds.width - 30), bounds.y + 35);
   await page.waitForTimeout(150);
-  await page.mouse.click(bounds.x + bounds.width * (236/480), bounds.y + bounds.height * (862/900));
-  await page.waitForResponse(response => response.url().includes('/functions/v1/cmd-arena-state'), { timeout: 10000 });
+  // TZ9 preloads arena state with the other server-backed rail indicators during scene startup.
+  // Reuse the observed response instead of waiting for a second request after opening the arena.
+  if (!arenaResponses.length) await page.waitForResponse(response => response.url().includes('/functions/v1/cmd-arena-state'), { timeout: 10000 });
   assert.ok(arenaResponses.includes(200), 'Arena screen must hydrate its server state');
+  await page.mouse.click(bounds.x + bounds.width * (236/480), bounds.y + bounds.height * (862/900));
+  await page.waitForTimeout(150);
   assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
   console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas, RU/EN toggle and arena state hydration.');
 } finally {
