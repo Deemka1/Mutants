@@ -47,13 +47,13 @@ try{
  console.log('arena acceptance: live match, defense snapshot and result/trophy/token update passed');
  // Bot fallback is deliberately tested at a trophy count outside any live player's window.
  const far=await admin.from('arena_state').update({trophies:600}).eq('user_id',weak.uid);assert.ifError(far.error);
- // Isolate bot fallback from unrelated live players: a throwaway defender power far outside every normal matchmaking band.
+ // Isolate bot fallback from unrelated live players: a throwaway defender power far outside every normal matchmaking band (1e12 level fixture).
  const isolated=await admin.from('profiles').select('state').eq('id',weak.uid).single();assert.ifError(isolated.error);
- const isolatedState=structuredClone(isolated.data.state);isolatedState.mutants.forEach(m=>{m.level=1000000;});
+ const isolatedState=structuredClone(isolated.data.state);isolatedState.mutants.forEach(m=>{m.level=1_000_000_000_000;});
  const isolatedSave=await admin.from('profiles').update({state:isolatedState,updated_at:new Date().toISOString()}).eq('id',weak.uid);assert.ifError(isolatedSave.error);
  ok(await call(weak,'cmd-arena-set-defense'),'isolated bot-only defense');
  const botMatch=ok(await call(weak,'cmd-arena-matchmake'),'bot fallback').result.match;
- assert.equal(botMatch.preview.is_bot,true);assert.ok(botMatch.preview.bot_id);assert.equal(botMatch.preview.team.length,3);
+ assert.equal(botMatch.preview.is_bot,true,`Expected isolated bot fallback, got live opponent: ${JSON.stringify({is_bot:botMatch.preview.is_bot,bot_id:botMatch.preview.bot_id,power:botMatch.preview.power,trophies:botMatch.preview.trophies})}`);assert.ok(botMatch.preview.bot_id);assert.equal(botMatch.preview.team.length,3);
  const botBattle=ok(await call(weak,'cmd-arena-battle',{match_id:botMatch.id}),'bot battle');assert.equal(botBattle.result.battle.defender_snapshot.length,3);assert.ok(botBattle.result.battle.log.length>0);
  console.log('arena acceptance: low-league bot fallback and server battle passed');
  // Shop purchase debits arena tokens and grants the configured DNA reward.
