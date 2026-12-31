@@ -50,6 +50,24 @@ const savedSnapshot = JSON.stringify(state);
 const reloaded = ok(await call('cmd-state'), 'reload state').state;
 assert.equal(JSON.stringify(reloaded), savedSnapshot, 'State must survive a fresh cmd-state request');
 
+// Live server auto-merge acceptance: controlled pair plus exact replay of one client_request_id.
+const autoMergeState = structuredClone(reloaded);
+autoMergeState.field = [
+  { id: 'acceptance-auto-merge-a', chainId: 'scrap', level: 1, name: 'Металлолом' },
+  { id: 'acceptance-auto-merge-b', chainId: 'scrap', level: 1, name: 'Металлолом' },
+  null, null, null, null, null, null, null
+];
+const autoMergeSetup = await admin.from('profiles').update({ state: autoMergeState, updated_at: new Date().toISOString() }).eq('id', auth.user.id);
+assert.ifError(autoMergeSetup.error);
+const autoMergeRequestId = uid();
+const autoMergeFirst = ok(await call('cmd-auto-merge', { min_level: 1, max_level: 1 }, autoMergeRequestId), 'live auto-merge');
+assert.equal(autoMergeFirst.result.mergedPairs, 1, 'Auto-merge must combine the available pair');
+assert.deepEqual(ok(await call('cmd-auto-merge', { min_level: 1, max_level: 1 }, autoMergeRequestId), 'auto-merge idempotent replay'), autoMergeFirst, 'Same client_request_id must return the original auto-merge result');
+state = ok(await call('cmd-state'), 'state after auto-merge replay').state;
+assert.equal(state.field.filter(item => item?.chainId === 'scrap' && item.level === 2).length, 1, 'Auto-merge must create exactly one level-2 item');
+assert.equal(state.field.filter(item => item?.chainId === 'scrap' && item.level === 1).length, 0, 'Auto-merge must consume both level-1 inputs exactly once');
+console.log('acceptance: auto-merge live idempotency passed');
+
 rejected(await call('cmd-lock-mutant', { user_id: uid(), mutant_id: state.mutants[0].id, locked: true }), 403, 'owner_mismatch', 'Forged user_id');
 rejected(await call('cmd-disassemble', { mutant_id: 'not-a-real-mutant', confirmed: true }), 400, 'mutant_not_found', 'Unknown mutant');
 
