@@ -95,7 +95,7 @@ jobs:
         shell: bash
         run: |
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          for function in cmd-state cmd-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate cmd-set-talent cmd-arena-state cmd-arena-set-defense cmd-arena-matchmake cmd-arena-battle cmd-arena-shop cmd-season-claim cmd-season-rollover cmd-clan-inbox cmd-clan-create cmd-clan-join cmd-clan-leave cmd-clan-invite cmd-clan-respond cmd-clan-kick cmd-clan-promote cmd-clan-state cmd-clan-contribute cmd-clan-leaderboard cmd-clan-boss-state cmd-clan-boss-attack cmd-clan-boss-claim cmd-bourse-list cmd-bourse-unlist cmd-bourse-state cmd-bourse-rent cmd-clan-borrow-request cmd-clan-borrow-approve; do
+          for function in cmd-state cmd-merge cmd-auto-merge cmd-move-buffer cmd-lab cmd-battle cmd-disassemble cmd-buy cmd-claim-quest cmd-set-squad cmd-lock-mutant cmd-accelerate cmd-set-talent cmd-arena-state cmd-arena-set-defense cmd-arena-matchmake cmd-arena-battle cmd-arena-shop cmd-season-claim cmd-season-rollover cmd-clan-inbox cmd-clan-create cmd-clan-join cmd-clan-leave cmd-clan-invite cmd-clan-respond cmd-clan-kick cmd-clan-promote cmd-clan-state cmd-clan-contribute cmd-clan-leaderboard cmd-clan-boss-state cmd-clan-boss-attack cmd-clan-boss-claim cmd-bourse-list cmd-bourse-unlist cmd-bourse-state cmd-bourse-rent cmd-clan-borrow-request cmd-clan-borrow-approve; do
             supabase functions deploy "$function" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
           supabase db push --linked --yes
