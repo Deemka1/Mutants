@@ -45,11 +45,12 @@ try{
  const arenaAfter=await admin.from('arena_state').select('trophies,tokens,wins,losses').eq('user_id',weak.uid).single();assert.ifError(arenaAfter.error);assert.equal(arenaAfter.data.trophies,90000+b.trophies_delta);assert.equal(arenaAfter.data.tokens,b.tokens_delta);
  const leaderboard=await admin.from('arena_leaderboard').select('trophies,wins').eq('user_id',weak.uid).eq('season_id',sid).single();assert.ifError(leaderboard.error);assert.equal(leaderboard.data.trophies,arenaAfter.data.trophies);assert.equal(leaderboard.data.wins,arenaAfter.data.wins);
  console.log('arena acceptance: live match, defense snapshot and result/trophy/token update passed');
- // Bot fallback is deliberately tested at a trophy count outside any live player's window.
- const far=await admin.from('arena_state').update({trophies:1_000_000_000}).eq('user_id',weak.uid);assert.ifError(far.error);
- // Isolate bot fallback by trophies at an unused extreme, not the occupied 600-trophy beginner band; retain the 1e12 power fixture.
+ // Keep the live case above unchanged; move only the throwaway strong account out of the weak bot search window.
+ const moveStrong=await admin.from('arena_state').update({trophies:1_000_000_000}).eq('user_id',strong.uid);assert.ifError(moveStrong.error);
+ // Bot isolation: weak stays in the <=600 bot band, uses int4-safe power, and equal-power strong is moved out of the search window.
+ const far=await admin.from('arena_state').update({trophies:600}).eq('user_id',weak.uid);assert.ifError(far.error);
  const isolated=await admin.from('profiles').select('state').eq('id',weak.uid).single();assert.ifError(isolated.error);
- const isolatedState=structuredClone(isolated.data.state);isolatedState.mutants.forEach(m=>{m.level=1_000_000_000_000;});
+ const isolatedState=structuredClone(isolated.data.state);isolatedState.mutants.forEach(m=>{m.level=1_000_000;});
  const isolatedSave=await admin.from('profiles').update({state:isolatedState,updated_at:new Date().toISOString()}).eq('id',weak.uid);assert.ifError(isolatedSave.error);
  ok(await call(weak,'cmd-arena-set-defense'),'isolated bot-only defense');
  const botMatch=ok(await call(weak,'cmd-arena-matchmake'),'bot fallback').result.match;
