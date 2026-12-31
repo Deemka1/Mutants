@@ -44,7 +44,38 @@ function requireInt(value: unknown, min: number, max: number, label: string): nu
 async function execute(command: string, state: GameState, body: Record<string, unknown>, userId: string) {
   const next = cloneState(state);
   let result: Record<string, unknown> = {};
-  if (command === "cmd-merge") {
+  if (command === "cmd-auto-merge") {
+    const minLevel = requireInt(body.min_level ?? 1, 1, 4, "min_level");
+    const maxLevel = requireInt(body.max_level ?? 4, minLevel, 4, "max_level");
+    let mergedPairs = 0;
+    let createdItems = 0;
+    let dnaJars = 0;
+    // Deterministic field-order scan: repeat until no eligible pair remains.
+    for (let level = minLevel; level <= maxLevel; level++) {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        outer: for (let from = 0; from < next.field.length; from++) {
+          const a = next.field[from];
+          if (!a || a.level !== level) continue;
+          for (let to = from + 1; to < next.field.length; to++) {
+            const b = next.field[to];
+            if (!b || b.level !== level || b.chainId !== a.chainId) continue;
+            const merged = mergeItems(next.field, from, to);
+            next.field = merged.field;
+            dnaJars += merged.dnaJars;
+            if (merged.created) createdItems++;
+            mergedPairs++;
+            changed = true;
+            break outer;
+          }
+        }
+      }
+    }
+    next.dnaJars += dnaJars;
+    if (dnaJars) next.questStep = Math.max(next.questStep, 3);
+    result = { mergedPairs, createdItems, dnaJars, minLevel, maxLevel };
+  } else if (command === "cmd-merge") {
     const from = requireInt(body.from, 0, 8, "from_cell");
     const to = requireInt(body.to, 0, 8, "to_cell");
     const merged = mergeItems(next.field, from, to);
