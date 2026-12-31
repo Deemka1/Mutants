@@ -11,9 +11,9 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '
 let page;
 try {
   page = await browser.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
-  const errors = []; const scriptResponses = []; const arenaResponses = [];
+  const errors = []; const scriptResponses = []; const arenaResponses = []; const failedResponses = [];
   page.on('pageerror', error => errors.push('pageerror: '+error.message));
-  page.on('response', response => { if (response.request().resourceType() === 'script') scriptResponses.push({url:response.url(),status:response.status(),contentType:response.headers()['content-type']??''}); if(response.url().includes('/functions/v1/cmd-arena-state'))arenaResponses.push(response.status()); });
+  page.on('response', response => { if (response.request().resourceType() === 'script') scriptResponses.push({url:response.url(),status:response.status(),contentType:response.headers()['content-type']??''}); if(response.url().includes('/functions/v1/cmd-arena-state'))arenaResponses.push(response.status()); if(response.status()>=400){const item={status:response.status(),url:response.url(),body:''};failedResponses.push(item);void response.text().then(body=>{item.body=body.slice(0,400);}).catch(()=>{});} });
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => { if (!request.url().startsWith('https://bridge.playgama.com/')) errors.push(`${request.url()} ${request.failure()?.errorText ?? ''}`); });
   await page.route('https://bridge.playgama.com/**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.bridge = undefined;' }));
@@ -35,7 +35,8 @@ try {
   assert.ok(arenaResponses.includes(200), 'Arena screen must hydrate its server state');
   await page.mouse.click(bounds.x + bounds.width * (236/480), bounds.y + bounds.height * (862/900));
   await page.waitForTimeout(150);
-  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors');
+  await page.waitForTimeout(250);
+  assert.deepEqual(errors, [], 'Production client must start without uncaught browser or non-Bridge network errors; failedResponses=' + JSON.stringify(failedResponses));
   console.log('Production browser smoke passed: anonymous server session, cmd-state hydration, Phaser canvas, RU/EN toggle and arena state hydration.');
 } finally {
   try {
