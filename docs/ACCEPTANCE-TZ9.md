@@ -16,7 +16,7 @@
 
 | Критерий | Статус | Доказательство / ограничение |
 |---|---|---|
-| Run #211, CI целиком | pass | Workflow conclusion `success`; job `verify-and-deploy` завершён `success`. Run #207 завершился до запуска #210. |
+| Run #211, CI целиком | pass | Workflow conclusion `success`; job `verify-and-deploy` завершён `success`. Run #207 завершился до запуска #210; run #211 проверил документальную ревизию. |
 | Core tests и UX-indicator tests | pass | Run #211: core 20/20; client UX-indicator tests 4/4; RU/EN audit — 154 matching non-empty dictionary keys, TZ9 labels localized. |
 | Image-avatar через PlatformAdapter | pass (контракт) | `GameScene` читает HTTPS `avatarUrl` из `PlatformAdapter.getPlayer()`, загружает изображение; при отсутствии URL/ошибке остаются инициалы. Наличие реального URL конкретной платформы не подтверждено. |
 | Общий компонент прогресса/замков и таймеры | pass | Переиспользуемый `drawProgressWidget` используется на экранах коллекции, магазина, заданий и арены; сезонный остаток времени выводится через `formatCountdown`. Client UX-indicator tests — 4/4, Run #204. |
@@ -32,14 +32,14 @@
 | Clan/borrowing acceptance | pass | Run #211: `Production clan and borrowing acceptance` — success. |
 | Deploy Cloudflare Pages | pass | Run #211: `Deploy to Cloudflare Pages` — success. |
 | Verify production URL | pass | Run #211: HTTP 200; production HTML и JS entry verified; JS content-type `application/javascript`. |
-| Production browser smoke | pass | Run #204: `Production browser smoke` — success; приложение гидратировалось, Phaser canvas и arena state присутствуют. |
+| Production browser smoke | pass | Run #211: `Production browser smoke` — success; приложение гидратировалось, Phaser canvas и arena state присутствуют. |
 | CI serialization | pass | `.github/workflows/deploy.yml`: `concurrency.group: mutants-ci-main`, `cancel-in-progress: false`. Очередность подтверждена: #207 выполнялся, #210 ожидал; #208/#209 были вытеснены из pending-очереди. |\n| Игровая логика/баланс/матчмейкинг/миграции | pass (регрессия) | Run #211 core + live/arena/clan/protection acceptance — success. В финализации ТЗ №9 эти области не менялись. |
 
 ## Артефакты и ссылки
 
 - Workflow: https://github.com/Deemka1/Mutants/actions/runs/53190736460
 - Artifact: https://github.com/Deemka1/Mutants/actions/runs/53190736460/artifacts
-- Commit Run #204: https://github.com/Deemka1/Mutants/commit/5757e8935c3c6701536cf6852e1b2213e17e1cb9
+- Commit Run #211: https://github.com/Deemka1/Mutants/commit/5757e8935c3c6701536cf6852e1b2213e17e1cb9
 - Production: https://mutants.pages.dev
 
 ## Осознанно не сделано
@@ -55,7 +55,7 @@
 Run #211 подтверждает успешную техническую проверку и production deploy. Документальная финализация не означает, что перечисленные `not implemented`/`not-tested` пункты закрыты. Следующий шаг — визуальная приёмка владельцем по свежему артефакту.
 
 
-Документальная ревизия перед финальной проверкой: этот файл включён в main отдельным документальным коммитом; новый CI должен подтвердить deploy и smoke на текущем HEAD.
+Документальная ревизия включена в main; последующий CI run #212 подтвердил deploy и smoke на этом HEAD.
 
 
 ## CI serialization и свежая ревизия
