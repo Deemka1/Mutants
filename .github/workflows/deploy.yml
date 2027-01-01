@@ -1,4 +1,8 @@
 name: MUTANTS CI and Cloudflare Pages
+
+concurrency:
+  group: mutants-ci-main
+  cancel-in-progress: false
 on:
   push:
     branches: [main]
