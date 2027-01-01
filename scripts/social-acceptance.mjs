@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createClient } from '@supabase/supabase-js';
 import ws from 'ws';
 
@@ -25,6 +26,11 @@ async function call(p,name,payload={},requestId=id()){
 function ok(r,label){if(r.error)throw new Error(label+': HTTP '+r.status+' '+JSON.stringify(r.detail??r.error));assert.ok(r.data,label+': no data');return r.data;}
 function denied(r,code,label){assert.ok(r.error,label+': expected rejection');const raw=r.detail?.error;const actual=typeof raw==='string'?raw:(raw?.message??r.detail?.message??String(raw));assert.equal(actual,code,label+': unexpected error '+JSON.stringify(r.detail));}
 try{
+ const gameScene=await readFile(new URL('../apps/client/src/scenes/GameScene.ts',import.meta.url),'utf8');
+ assert.ok(gameScene.includes("this.tr('borrowedFrom')+' '+this.borrowOwnerLabel(this.selectedBorrowGrant)"),'mutant card must display borrow owner');
+ assert.ok(gameScene.includes("this.selectedBorrowGrant.source==='bourse'?this.tr('borrowSourceBourse'):this.tr('borrowSourceClan')"),'mutant card must display borrow source');
+ assert.ok(gameScene.includes("borrowed?this.borrowStatusLabel(borrowed)"),'squad slot must display active borrow status');
+ assert.ok(gameScene.includes('await this.refreshBorrowState();'),'battle completion must refresh borrow grants');
  const leader=await guest('clan-leader'),member=await guest('clan-member'),invitee=await guest('clan-invitee');
  const created=ok(await call(leader,'cmd-clan-create',{name:'Acceptance '+id().slice(0,6),tag:'T'+id().slice(0,3).toUpperCase(),type:'open'}),'create clan');
  const clanId=created.result.clan.id;clans.push(clanId);
@@ -54,11 +60,15 @@ try{
  denied(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[1].id,price:1001}),'invalid_bourse_price','price upper bound');
  const rent=ok(await call(member,'cmd-bourse-rent',{listing_id:listing.id}),'bourse rent').result;
  assert.equal(rent.paid,100);assert.equal(rent.owner_share,70);
+ const activeBorrowState=ok(await call(member,'cmd-bourse-state'),'active borrow state').result;
+ const activeGrant=(activeBorrowState.grants??[]).find(x=>x.id===rent.grant.id);
+ assert.ok(activeGrant,'new borrow_grant must be returned to renter');assert.equal(activeGrant.consumed,false);assert.equal(activeGrant.owner_id,leader.uid);assert.equal(activeGrant.source,'bourse');
+ assert.ok(activeGrant.owner_name,'borrow grant must expose owner name for the mutant card');
  const arenaDenied=await call(member,'cmd-arena-battle',{borrow_grant_id:rent.grant.id});denied(arenaDenied,'arena_borrowed_mutant_forbidden','arena must reject borrow grant');
  const memberProfile=await admin.from('profiles').select('state').eq('id',member.uid).single();assert.ifError(memberProfile.error);const twoOwn=structuredClone(memberProfile.data.state);twoOwn.squad=[member.team[0].id,member.team[1].id,null];twoOwn.positions=['front','middle','back'];const twoOwnSave=await admin.rpc('sync_game_state',{p_user_id:member.uid,p_state:twoOwn});assert.ifError(twoOwnSave.error);
  const battle=ok(await call(member,'cmd-battle',{enemy:'normal',borrow_grant_id:rent.grant.id,borrow_slot:2}),'PvE borrowed battle');
  assert.equal(battle.result.borrowed.owner_id,leader.uid);assert.equal(battle.result.borrowed.slot,2);
- const grant=await admin.from('borrow_grants').select('consumed').eq('id',rent.grant.id).single();assert.ifError(grant.error);assert.equal(grant.data.consumed,true);denied(await call(member,'cmd-battle',{enemy:'normal',borrow_grant_id:rent.grant.id,borrow_slot:2}),'borrow_grant_invalid','grant cannot be reused');
+ const grant=await admin.from('borrow_grants').select('consumed').eq('id',rent.grant.id).single();assert.ifError(grant.error);assert.equal(grant.data.consumed,true);const afterBorrowState=ok(await call(member,'cmd-bourse-state'),'borrow state after battle').result;assert.ok(!(afterBorrowState.grants??[]).some(x=>x.id===rent.grant.id&&!x.consumed),'consumed grant must disappear from active borrow status');denied(await call(member,'cmd-battle',{enemy:'normal',borrow_grant_id:rent.grant.id,borrow_slot:2}),'borrow_grant_invalid','grant cannot be reused');
  const ownerAfter=await admin.from('profiles').select('state').eq('id',leader.uid).single();assert.ifError(ownerAfter.error);assert.ok(ownerAfter.data.state.essence>=570,'owner fixed share reward should be credited');
  denied(await call(leader,'cmd-bourse-list',{mutant_id:leader.team[0].id,price:100}),'bourse_mutant_cooldown','mutant cooldown after rental');
  ok(await call(leader,'cmd-bourse-unlist',{listing_id:listing.id}),'bourse unlist');
