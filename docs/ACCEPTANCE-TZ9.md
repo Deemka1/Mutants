@@ -33,7 +33,8 @@
 | Deploy Cloudflare Pages | pass | Run #211: `Deploy to Cloudflare Pages` — success. |
 | Verify production URL | pass | Run #211: HTTP 200; production HTML и JS entry verified; JS content-type `application/javascript`. |
 | Production browser smoke | pass | Run #211: `Production browser smoke` — success; приложение гидратировалось, Phaser canvas и arena state присутствуют. |
-| CI serialization | pass | `.github/workflows/deploy.yml`: `concurrency.group: mutants-ci-main`, `cancel-in-progress: false`. Очередность подтверждена: #207 выполнялся, #210 ожидал; #208/#209 были вытеснены из pending-очереди. |\n| Игровая логика/баланс/матчмейкинг/миграции | pass (регрессия) | Run #211 core + live/arena/clan/protection acceptance — success. В финализации ТЗ №9 эти области не менялись. |
+| CI serialization | pass | `.github/workflows/deploy.yml`: `concurrency.group: mutants-ci-main`, `cancel-in-progress: false`. Очередность подтверждена: #207 выполнялся, #210 ожидал; #208/#209 были вытеснены из pending-очереди. |
+| Игровая логика/баланс/матчмейкинг/миграции | pass (регрессия) | Run #211 core + live/arena/clan/protection acceptance — success. В финализации ТЗ №9 эти области не менялись. |
 
 ## Артефакты и ссылки
 
