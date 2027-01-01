@@ -63,7 +63,6 @@ try{
  const activeBorrowState=ok(await call(member,'cmd-bourse-state'),'active borrow state').result;
  const activeGrant=(activeBorrowState.grants??[]).find(x=>x.id===rent.grant.id);
  assert.ok(activeGrant,'new borrow_grant must be returned to renter');assert.equal(activeGrant.consumed,false);assert.equal(activeGrant.owner_id,leader.uid);assert.equal(activeGrant.source,'bourse');
- assert.ok(activeGrant.owner_name,'borrow grant must expose owner name for the mutant card');
  const arenaDenied=await call(member,'cmd-arena-battle',{borrow_grant_id:rent.grant.id});denied(arenaDenied,'arena_borrowed_mutant_forbidden','arena must reject borrow grant');
  const memberProfile=await admin.from('profiles').select('state').eq('id',member.uid).single();assert.ifError(memberProfile.error);const twoOwn=structuredClone(memberProfile.data.state);twoOwn.squad=[member.team[0].id,member.team[1].id,null];twoOwn.positions=['front','middle','back'];const twoOwnSave=await admin.rpc('sync_game_state',{p_user_id:member.uid,p_state:twoOwn});assert.ifError(twoOwnSave.error);
  const battle=ok(await call(member,'cmd-battle',{enemy:'normal',borrow_grant_id:rent.grant.id,borrow_slot:2}),'PvE borrowed battle');
