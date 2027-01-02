@@ -19,7 +19,7 @@ export function button(scene: Phaser.Scene, x: number, y: number, width: number,
   const disabled = variant === 'disabled';
   const fill = variant === 'primary' ? theme.color.primary
     : variant === 'secondary' ? theme.color.secondary
-    : variant === 'ghost' ? theme.color.bg2 : theme.color.panel;
+    : variant === 'ghost' ? theme.color.bg2 : variant === 'violet' ? theme.color.violet : variant === 'disabled' ? '#596174' : theme.color.panel;
   const ink = variant === 'primary' ? theme.color.bg : theme.color.text;
   const g = scene.add.graphics();
   g.fillStyle(color(theme.shadow.color), theme.shadow.alpha * .7).fillRoundedRect(x + 2, y + 3, width, height, theme.radius.control);

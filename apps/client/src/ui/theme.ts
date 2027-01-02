@@ -14,4 +14,4 @@ export const theme = {
 } as const;
 
 export type MutantRarity = keyof typeof theme.rarity;
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'disabled';
+export type ButtonVariant = 'primary' | 'secondary' | 'violet' | 'ghost' | 'disabled';
